@@ -18,4 +18,4 @@ Not started. It comes after `bbc-master` and `amstrad-cpc`.
 
 | Question | What was done meanwhile |
 | --- | --- |
-| The ROMs of the II+, IIe and IIc | The first Apple II's and the Disk II's are in `build/roms/apple2`, so it can be begun with those |
+| Two of the II+'s ROMs, `341-0015.f0` and `341-0020-00.f8` | All the others are in `build/roms/apple2`, so it can be made without a II+ |
