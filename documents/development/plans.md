@@ -14,12 +14,12 @@ An Apple II, for the Olimex ESP32-P4-PC, Linux and Windows, by `/aux/systems/com
 - [x] 7. Many programs tried, and what that found put right
 - [x] 8. On the board : it works, at full speed
 - [x] 9. Documents and tests
-- [ ] 10. Version 1.0
+- [x] 10. Version 1.0
 
 ## Put off till later
 
 | Question | What was done meanwhile |
 | --- | --- |
-| Is it to be public ? | It is private |
+| Is it to be public ? | Yes (the owner, 25th December 2026). It is |
 | `.woz`, 3.5 inch and hard disks, the mouse, turbo and the debugger | They aren't in version 1.0. `../todo.md` has them |
 | Which keyboard should be usual, a UK or a US one ? | UK, as the owner's is. It is in the menu |

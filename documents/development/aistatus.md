@@ -1,5 +1,7 @@
 # Where it has got to
 
+**Version 1.0 is released**, and its own files were tried on Linux, Windows (Wine) and the board. The repository is public.
+
 For whoever picks this up. Read it first, then `plans.md`.
 
 **All five models work, on the PC and on the board**, where they run at full speed with a lot to spare. `../todo.md` has what is left.
