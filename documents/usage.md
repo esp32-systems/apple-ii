@@ -1,0 +1,68 @@
+# Using it
+
+It is an Apple II, II Plus, IIe, enhanced IIe or IIc. It needs ROMs : see `roms.md`.
+
+## On a PC
+
+```
+make -C source/apple2 emulator
+build/apple2 -load game.dsk
+build/apple2 -model ii+ -load game.dsk
+```
+
+It needs a C compiler, CMake and SDL3. `build/apple2 --help` lists the options.
+
+| | |
+| --- | --- |
+| `-model <name>` | `ii`, `ii+`, `iie`, `enhanced` (as it is without this) or `iic` |
+| `-load <file>` | A disk from the PC, in drive 1, which it then starts. What is written to it isn't kept |
+| `-1` `-2` `<path>` | A disk on the storage, in drive 1 or 2. What is written to these is kept |
+| `-speed <n>` | Times real speed, 1 to 16. 0 is flat out |
+| `-type <text>` | Type it when it has started. `\n` is RETURN |
+| `-frames <n>` `-screenshot <file>` `-dump <file>` `-samples <file>` | Run for so long, then save the picture, the memory, or the sound |
+| `-storage <dir>` `-headless` `-control [port]` | Where the "SD card" is, no window, and `control.py` |
+
+## Keys
+
+They give what is on the PC's keys. The others :
+
+| | |
+| --- | --- |
+| Left Alt | Open Apple, which is also the joystick's first button |
+| Right Alt | Closed Apple, and its second |
+| F12 | RESET. Most programs want Ctrl-RESET : F12 alone does that |
+| Left Alt and F12 | Start again from the disk, on a IIe or IIc |
+| Right Alt and F12 | A IIe's own test. It says "KERNEL OK" or "System OK" |
+| Backspace, Delete | DELETE, or left on a II and II Plus |
+| Caps Lock | It is on to start with, as most programs want capitals |
+| Print Screen | The menu |
+| Ctrl-Escape | Restart, as if it was turned off and on |
+
+Gamepads are the joysticks. "Arrow keys" in the menu makes the arrows one as well, with the two Alts as its buttons. "PC keyboard" says whether SHIFT and 2 is `"` or `@`.
+
+**The first Apple II shows rubbish when it is turned on**, as a real one did, with its Monitor's `*` at the bottom. Type one of these, then RETURN :
+
+| | |
+| --- | --- |
+| Ctrl-B | Integer BASIC |
+| 6, then Ctrl-P | Start from the disk in drive 1 |
+
+## Disks
+
+With a disk in drive 1, it starts from it (but the first Apple II has to be told to). With none, it goes to BASIC. If you put one in later, choose Restart.
+
+| | |
+| --- | --- |
+| `.dsk` `.do` | DOS 3.3's order |
+| `.po` | ProDOS's order |
+| `.nib` | As they are on the disk |
+
+Many are named wrongly. If there is a ProDOS directory, it works out which one it is. What is written to a disk is saved a second after the last of it.
+
+It runs as fast as it can while a disk is being read. "Disk speed" in the menu makes it as slow as a real one.
+
+**If a game doesn't start, try another model.** Some old ones don't like a IIe, and later ones need its 128K.
+
+## The menu
+
+It chooses the model, the disks, the speed, the volume, and a colour, white, green or amber monitor. The model changes at the next restart. What you choose is kept in `apple2.cfg`, which on the board is in `/apple2` on the SD card.

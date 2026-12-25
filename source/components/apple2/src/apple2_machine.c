@@ -314,7 +314,7 @@ void KEEPINRAM(A2RunFrame)(bool draw) {
     for (line = 0;line < APPLE2_LINES;line++) {
         drawing = draw && line < PIC_LINES;
         drawn = 0;
-        if (line == PIC_LINES && IS_IIC) apple2.isVBL = true;
+        if (line == PIC_LINES && IS_IIC && apple2.canVBL) apple2.isVBL = true;        // (Until it's allowed, $C019 stays off.)
         const int64_t end = lineStart + APPLE2_LINE;
         _RunTo(end);
         if (drawing) {

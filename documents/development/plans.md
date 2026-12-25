@@ -1,17 +1,25 @@
 # The plan
 
-An Apple II, for the Olimex ESP32-P4-PC, Linux and Windows, by `/aux/systems/common/reference.md` : **the II+, IIe, enhanced IIe and IIc.** The IIgs is nearly another machine, so it waits until those work.
+An Apple II, for the Olimex ESP32-P4-PC, Linux and Windows, by `/aux/systems/common/reference.md` : **the II, II Plus, IIe, enhanced IIe and IIc.** The IIgs is nearly another machine, so it isn't in this.
 
-Not started. It comes after `bbc-master` and `amstrad-cpc`.
+- **Only the ROMs of the model that is chosen have to be there** (the owner, 25th December 2026). Choosing a model without its ROMs says which files it needs.
+- It is American, so it is 60Hz.
 
-- **Only the ROMs of the model that is chosen have to be there** (the owner, 25th December 2026). The others can be missing. Choosing a model without its ROMs says which files it needs, and stays as it was.
+- [x] 1. The framework, from `bbc-master`
+- [x] 2. Memory, switches, keyboard and text : BASIC runs
+- [x] 3. Lores, hires and double hires
+- [x] 4. The Disk II, reading and writing
+- [x] 5. The speaker, and a Mockingboard
+- [x] 6. The menu, settings and `control.py`
+- [x] 7. Many programs tried, and what that found put right
+- [x] 8. On the board : it works, at full speed
+- [x] 9. Documents and tests
+- [ ] 10. Version 1.0
 
-| Part | From |
+## Put off till later
+
+| Question | What was done meanwhile |
 | --- | --- |
-| The framework | `atari-8-bit`, v1.0, as `bbc-master` has it |
-| `cpu6502`, for the II+ and first IIe | `atari-8-bit` |
-| `cpu65c02`, for the enhanced IIe and IIc | `commander-x16` |
-| AY-3-8912 and VIA, for a Mockingboard | `oric` |
-| The picture, soft switches, language card, and Disk II | New |
-
-All the ROMs are in `build/roms/apple2`, exactly as MAME has them.
+| Is it to be public ? | It is private |
+| `.woz`, 3.5 inch and hard disks, the mouse, turbo and the debugger | They aren't in version 1.0. `../todo.md` has them |
+| Which keyboard should be usual, a UK or a US one ? | UK, as the owner's is. It is in the menu |

@@ -1,0 +1,50 @@
+# What was tried
+
+On the PC, 25th December 2026, except where it says the board. "Starts" means that its title, instructions or first screen came up and looked right. The disks are from the TOSEC collection of 2012.
+
+## 184 disks
+
+24 that are well known, and 160 taken at random, were started on the II Plus, IIe, enhanced IIe and IIc, and their pictures looked at. The 160 were compared with MAME's enhanced IIe by eye. Nobody listened.
+
+- **On the enhanced IIe they do what MAME's do**, but for a few that work here and not there. Some are second sides, or data disks, and say so.
+- **On the II Plus**, those that need 128K or small letters say so, or show the wrong letters, as they would on a real one.
+- **Three show nothing**, in MAME either : these copies of Maniac Mansion (`[cr Blade]`), Deathlord (disk 1 of 5, `.nib`) and The American Civil War II (`.nib`).
+
+## Played a little
+
+| | |
+| --- | --- |
+| Choplifter | Took off, flew and landed, with the joystick |
+| Lode Runner | Started a level, from the keyboard |
+
+## The machine
+
+| | |
+| --- | --- |
+| The IIe's own test | The first says "KERNEL OK", and the enhanced one "System OK" |
+| BASIC | On all five. 80 columns on the IIe, enhanced IIe and IIc |
+| Pictures | Text, lores and hires were drawn from BASIC. Airheart uses double hires |
+| The speaker | The Monitor's beep is about 930Hz |
+| A Mockingboard | A program set it to 440Hz, and it was |
+
+## Disks
+
+| | |
+| --- | --- |
+| `.do` | A program saved, then run after restarting |
+| `.nib` | The same, then run on another model |
+| Formatting | DOS 3.3's INIT on an empty `.dsk`. It started here on two models, and in MAME, and could be saved to |
+
+"Fast DOS", on one of the disks, doesn't put a DOS on those that it formats, so they don't start. MAME's are the same, byte for byte.
+
+## On the board
+
+All five models start, at full speed (60 frames a second). Flat out, times real speed :
+
+| | |
+| --- | --- |
+| BASIC | 12 |
+| Karateka, Choplifter, Archon, Elite, Mockingboard's disk | 12 to 13 |
+| Lode Runner, ProDOS, Sneakers, Moon Patrol, Skyfox | 11 to 12 |
+| Airheart | 6.9 |
+| Prince of Persia | 6.2 |

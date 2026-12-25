@@ -44,7 +44,7 @@
 static uint8_t *frameBuffer = NULL;
 
 #define ROW_BUFFERS         (6)                                                     // Rows that can be waiting
-#define ROW_LINES           (3)                                                     // Up to 3 display lines each
+#define ROW_LINES           (4)                                                     // Up to 4 display lines each
 #define ROW_ALIGN           (128)                                                   // What the DMA copies is a multiple
                                                                                     // of this, and starts at one.
 
@@ -186,7 +186,7 @@ static void _MakeLists(int n,uint8_t *row,int first,int size,int rows) {
  * @param[in]  x      The first byte (of DSP_STRIDE) of the picture
  * @param[in]  width  How many bytes
  * @param[in]  y      The first line it goes to
- * @param[in]  rows   How many lines (each the same, up to 3)
+ * @param[in]  rows   How many lines (each the same, up to 4)
  */
 void DSPRowOutput(uint8_t *row,int x,int width,int y,int rows) {
     int first = ((x + rowPhase) & ~(ROW_ALIGN - 1)) - rowPhase;
