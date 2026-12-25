@@ -18,4 +18,4 @@ Not started. It comes after `bbc-master` and `amstrad-cpc`.
 
 | Question | What was done meanwhile |
 | --- | --- |
-| The ROMs, which the archive hasn't got | The owner was asked for MAME's `apple2p`, `apple2e`, `apple2ee`, `apple2c`, and `d2fdc` for the Disk II |
+| The ROMs of the II+, IIe and IIc | The first Apple II's and the Disk II's are in `build/roms/apple2`, so it can be begun with those |
