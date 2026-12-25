@@ -4,6 +4,8 @@ An Apple II, for the Olimex ESP32-P4-PC, Linux and Windows, by `/aux/systems/com
 
 Not started. It comes after `bbc-master` and `amstrad-cpc`.
 
+- **Only the ROMs of the model that is chosen have to be there** (the owner, 25th December 2026). The others can be missing. Choosing a model without its ROMs says which files it needs, and stays as it was.
+
 | Part | From |
 | --- | --- |
 | The framework | `atari-8-bit`, v1.0, as `bbc-master` has it |
