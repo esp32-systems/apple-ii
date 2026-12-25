@@ -23,6 +23,7 @@
 
 #define ACCESS          (3)                                                         // Cycles from the start of an instruction to when it uses a chip, usually
 #define BLANK           (25)                                                        // Cycles at the start of a line
+#define NO_DISK_FRAMES  (180)                                                       // From a restart. A IIc has looked for a disk by now.
 #define FLASH_FRAMES    (16)
 #define PADDLE_CYCLES   (11)                                                        // For each step of a joystick
 #define PADDLE_FIRST    (8)
@@ -324,7 +325,8 @@ void KEEPINRAM(A2RunFrame)(bool draw) {
         }
         lineStart = end;
     }
-    line = 0;drawing = false;frame++;
+    line = 0;drawing = false;
+    if (++frame == NO_DISK_FRAMES && IS_IIC && DSKWhere(0)[0] == '\0') A2PressReset(); // It goes to BASIC.
     AUDAdvance(now);
 }
 
@@ -404,7 +406,7 @@ void A2Reset(void) {
     PICSetCharacters(roms[m->characters].data,IS_IIE(apple2.model));
     MEMReset(apple2.model,parts,parts[0]);
     A2ShowDisk(DSKWhere(0)[0] != '\0');
-    apple2.key = 0;
+    apple2.key = 0;frame = 0;
     A2PressReset();
     VIDRedraw();
 }

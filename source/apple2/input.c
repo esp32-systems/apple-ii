@@ -22,12 +22,11 @@
 #include "menu.h"
 
 #define CTRL            (0x11)                                                      // Either
-#define NO_DISK_FRAMES  (180)                                                       // A IIc has looked for a disk by now.
 #define READY_FRAMES    (240)                                                       // It is at the prompt by now.
 
 static volatile bool resetWanted = false;
 static char *toType = NULL;
-static int waitFrames = 0,sinceRestart = 0;
+static int waitFrames = 0;
 
 /**
  * @brief      A key has gone down or up. (This is in the keyboard's task.)
@@ -49,10 +48,9 @@ void INPTypeWhenReady(const char *text) {
     if (toType != NULL) *to = '\0';
 }
 
-void INPRestart(void) { free(toType);toType = NULL;sinceRestart = 0;A2Reset(); }
+void INPRestart(void) { free(toType);toType = NULL;A2Reset(); }
 
 void INPFrame(void) {
-    if (++sinceRestart == NO_DISK_FRAMES && apple2.model == MODEL_IIC && DSKWhere(0)[0] == '\0') A2PressReset(); // It goes to BASIC.
     if (toType == NULL || ++waitFrames < READY_FRAMES) return;
     KEYType(toType);
     free(toType);toType = NULL;
