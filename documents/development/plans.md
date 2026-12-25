@@ -14,8 +14,4 @@ Not started. It comes after `bbc-master` and `amstrad-cpc`.
 | AY-3-8912 and VIA, for a Mockingboard | `oric` |
 | The picture, soft switches, language card, and Disk II | New |
 
-## Put off till later
-
-| Question | What was done meanwhile |
-| --- | --- |
-| Two of the II+'s ROMs, `341-0015.f0` and `341-0020-00.f8` | All the others are in `build/roms/apple2`, so it can be made without a II+ |
+All the ROMs are in `build/roms/apple2`, exactly as MAME has them.
