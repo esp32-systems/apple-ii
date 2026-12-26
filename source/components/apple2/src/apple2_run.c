@@ -9,6 +9,7 @@
 // *******************************************************************************************
 // *******************************************************************************************
 
+#include "storage_module.h"
 #include "common_module.h"
 #include "apple2_machine.h"
 #ifdef CPU_DEBUGGER
@@ -71,6 +72,7 @@ bool A2Update(void) {
     #endif
     if (draw) { lastDrawn = now;statistics.drawn++; }
     A2RunFrame(draw);
+    if (D2IsTurning(&apple2.disk,A2Clock())) STGLoading();                          // Flash the LED
     statistics.frames++;
     if (framesLeft != 0) framesLeft--;
     const int taken = COMClockMicroseconds() - now;
