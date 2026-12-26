@@ -27,6 +27,8 @@ On the PC's enhanced IIe, 26th December 2026. Each was started, then given keys 
 - **As far as asking for another side** : Captain Goodnight, Prince of Persia, Test Drive.
 - **Bad copies** : one of Lode Runner, one of Spy Hunter and one of Montezuma's Revenge stop. They stop in MAME too, and other copies of the same games play.
 
+Then each was played on its own for about 25 minutes of the Apple's time (90,000 frames or more), with keys and the joystick pressed at random. None crashed, but for the bad copies. Those that want another side stayed at the message that asks for it.
+
 ## Played a little
 
 | | |

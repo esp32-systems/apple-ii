@@ -2,6 +2,7 @@
 
 ## 26th December 2026 : version 1.2
 
+- **44 well-known games** were each played for 25 minutes, at random.
 - **The board's green LED flashes while something loads.**
 - **A disk whose file is a few bytes short can be used.** It is made whole when something is written near its end.
 - **The VIA's timer 1 doesn't go off again after a one shot** if free running is turned on later, until the timer is written. The Oric's ROM showed it.
