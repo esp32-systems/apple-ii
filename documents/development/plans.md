@@ -15,7 +15,7 @@ An Apple II, for the Olimex ESP32-P4-PC, Linux and Windows, by `/aux/systems/com
 - [x] 8. On the board : it works, at full speed
 - [x] 9. Documents and tests
 - [x] 10. Version 1.0
-- [ ] 11. Version 1.1 : hard disks, `.woz`, the IIc's mouse, turbo and the debugger
+- [x] 11. Version 1.1 : hard disks, `.woz`, the IIc's mouse, turbo and the debugger
 
 ## Put off till later
 
