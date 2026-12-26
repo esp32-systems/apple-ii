@@ -16,3 +16,17 @@ Programs that load in their own way depend on the times, and these mattered :
 - **Many `.dsk`s are named wrongly.** Where a ProDOS directory is says which order the file is in.
 - Some have 128 bytes before them, from a Mac. Those can't be written to.
 - A sector that can't be found when a track is saved is left as it was in the file.
+
+## Which volume
+
+Each sector says which volume it is of, but a file of sectors doesn't have that. DOS reads the rest of itself by asking for the volume that it was put on, so that is used : it is in the disk's second sector. A few disks' catalogs say another, and 17 of those in the TOSEC collection didn't start when that was used.
+
+## A `.woz` file
+
+This has the bits, not bytes, for each quarter of a track. `_TurnBits()` follows the controller's state machine a bit at a time : what it does is at the top of `disk2.c`. It was compared with the machine itself, run from its ROM : the latch was the same at 316,000 moments, on 200 streams of chance bits.
+
+Two magnets that are both on hold the head between tracks. A track that the file hasn't got, or four bits together that are 0, gives noise.
+
+## Hard disks : `apple2_hard.c`
+
+A card in slot 7, with a ROM of 256 bytes that was written for it. ProDOS puts what it wants in `$42` to `$47` and calls `$C740`. That writes to `$C0F0`, and the block is moved to or from memory at once. The file stays open, as it can be too big to keep in memory.

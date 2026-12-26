@@ -1,5 +1,18 @@
 # Changes, newest first
 
+## 26th December 2026
+
+- **Version 1.1.**
+- **17 disks that stopped as they started now work.** Each sector is given the volume that DOS asks for, not the one in the catalog.
+- Hard disks and 3.5 inch ones, in slot 7 : `.hdv`, `.po` and `.2mg`.
+- `.woz` disks, followed a bit at a time.
+- `.2mg` disks. Those that start with a name from a Mac can be written to now.
+- Empty disks and hard disks can be made from the menu.
+- The IIc's mouse.
+- The debugger, on Scroll Lock, for both processors.
+- Turbo : the CPU alone made faster.
+- Only the lines that have changed are queued for the display.
+
 ## 25th December 2026
 
 - **Version 1.0.**

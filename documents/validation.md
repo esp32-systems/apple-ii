@@ -10,6 +10,14 @@ On the PC, 25th December 2026, except where it says the board. "Starts" means th
 - **On the II Plus**, those that need 128K or small letters say so, or show the wrong letters, as they would on a real one.
 - **Three show nothing**, in MAME either : these copies of Maniac Mansion (`[cr Blade]`), Deathlord (disk 1 of 5, `.nib`) and The American Civil War II (`.nib`).
 
+## Against version 1.0
+
+165 disks were started with versions 1.0 and 1.1, on 26th December 2026, on the II Plus, enhanced IIe and IIc. All but one had the same picture and memory. That one, Maxwell Manor, stopped in version 1.0, and starts now. So do 16 others of the 30 whose catalogs say the wrong volume.
+
+60 of them were made into `.woz` files, of both kinds. Those start too. No protected disk was there to try.
+
+ProDOS starts from a hard disk on the II Plus, both IIes, and the board, and saves to an empty one.
+
 ## Played a little
 
 | | |

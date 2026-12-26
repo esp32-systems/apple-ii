@@ -6,3 +6,7 @@
 Both are headers that use macros for memory, in `apple2_6502.c` and `apple2_memory.c`. `CPUExecute()` uses whichever the model has. On the board their tables are in internal RAM (`linker.lf`).
 
 `_Time()` turns the cycles that are left into the time of an access, which the disk, the speaker and the picture need to the cycle.
+
+## The debugger : `components/cpu6502/debugger`
+
+It is the one that the Oric's emulator has, but for either processor. `DBGSetCPU()` is given where that processor's registers and breakpoints are, and how to run and disassemble it. It is called at each reset.
