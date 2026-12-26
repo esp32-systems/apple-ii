@@ -29,6 +29,7 @@
 #endif
 
 #define SECTORS_SIZE    (D2_TRACKS * D2_TRACK_DATA)                                 // 140K
+#define SHORT_BY        256                                                         // A copy can lack less than this, a sector
 #define NIBBLES_SIZE    (D2_TRACKS * D2_TRACK_SIZE)
 #define MOST_FILE       (1024 * 1024)                                               // A .woz has the most
 #define SAVE_AFTER      (APPLE2_CLOCK)
@@ -74,7 +75,8 @@ static void _Save(int drive) {
         uint8_t *track = d->data + t * D2_TRACK_SIZE;
         if (kinds[drive] == IN_BYTES) { ok = FSSeek(h,starts[drive] + t * D2_TRACK_SIZE) >= 0 && FSWrite(h,track,D2_TRACK_SIZE) == D2_TRACK_SIZE;continue; }
         FSSeek(h,starts[drive] + t * D2_TRACK_DATA);
-        if (FSRead(h,inOrder,D2_TRACK_DATA) != D2_TRACK_DATA) { ok = false;break; }
+        memset(inOrder,0,D2_TRACK_DATA);
+        if (FSRead(h,inOrder,D2_TRACK_DATA) <= D2_TRACK_DATA - SHORT_BY) { ok = false;break; }
         for (int s = 0;s < D2_SECTORS;s++) memcpy(sectors + s * 256,inOrder + orders[kinds[drive]][s] * 256,256);
         if (!D2TakeTrack(sectors,track,d->trackSize,t)) LOG("Track %d has sectors that can't be saved",t);
         for (int s = 0;s < D2_SECTORS;s++) memcpy(inOrder + orders[kinds[drive]][s] * 256,sectors + s * 256,256);
@@ -150,6 +152,14 @@ bool DSKInsertData(int drive,const char *name,const uint8_t *data,int size) {
     D2BITS *bits = NULL;
     A2FILE image = { IN_DOS_ORDER,0,size,false };
     int kind = IN_DOS_ORDER;
+    if (name[0] != '\0' && size < SECTORS_SIZE && size > SECTORS_SIZE - SHORT_BY) { // A copy that lost its last few bytes : they are 0.
+        uint8_t *whole = _Allocate(SECTORS_SIZE);
+        if (whole == NULL) return false;
+        memcpy(whole,data,size);
+        const bool ok = DSKInsertData(drive,name,whole,SECTORS_SIZE);
+        free(whole);
+        return ok;
+    }
     if (name[0] != '\0') {
         const char *type = strrchr(name,'.');
         if (type == NULL) return false;

@@ -18,6 +18,15 @@ On the PC, 25th December 2026, except where it says the board. "Starts" means th
 
 ProDOS starts from a hard disk on the II Plus, both IIes, and the board, and saves to an empty one.
 
+## 44 well-known games
+
+On the PC's enhanced IIe, 26th December 2026. Each was started, then given keys and the joystick.
+
+- **In the game itself** : Karateka, Choplifter, Lode Runner, Airheart, Skyfox, Elite, Bolo, Montezuma's Revenge, Spy Hunter, Ms. Pac-Man, Donkey Kong, Dig Dug, Zaxxon, Frogger, Galaxian, Defender, Robotron 2084, Star Blazer, Drol, Castle Wolfenstein, Rescue Raiders, Hard Hat Mack, Boulder Dash, Swashbuckler, Stellar 7, Thexder, Spare Change, Bruce Lee, Mario Bros., Impossible Mission, One On One, Raster Blaster, Sneakers, Moon Patrol, Aztec, Apple Panic, and Conan and Wings of Fury, which want their second side.
+- **As far as their menus, or their own demo** : Archon, Arkanoid, Miner 2049er.
+- **As far as asking for another side** : Captain Goodnight, Prince of Persia, Test Drive.
+- **Bad copies** : one of Lode Runner, one of Spy Hunter and one of Montezuma's Revenge stop. They stop in MAME too, and other copies of the same games play.
+
 ## Played a little
 
 | | |
