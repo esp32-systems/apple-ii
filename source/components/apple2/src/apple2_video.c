@@ -29,7 +29,9 @@
 #define LEFT            ((DSP_WIDTH - WIDTH) / 2 * DSP_BYTES_PER_PIXEL)
 
 static volatile bool redraw = true;                                                 // The next frame, all of it
-static PICLINE *seen;                                                               // The last frame's
+static struct { uint32_t a,b; } seen[PIC_LINES];                                    // A checksum of each line that is there
+
+#define TURN(x,n)       (((x) << (n)) | ((x) >> (32 - (n))))                        // A multiply only changes the bits above it
 
 static void *_Allocate(int size,bool internal) {
     #ifdef RUNTIME
@@ -40,15 +42,24 @@ static void *_Allocate(int size,bool internal) {
 }
 
 /**
- * @brief      Draw a line, if it isn't what is there already. Two dots are four pixels of the display, which are three words.
+ * @brief      Is it to be drawn ? Not if it is what is there already. It is known by a checksum, in memory on the chip.
+ */
+static bool KEEPINRAM(_IsWanted)(const PICLINE *l) {
+    static bool all = false;
+    if (l->line == 0) { all = redraw;redraw = false; }
+    uint32_t a = 0,b = 1,w;
+    const uint8_t *p = l->kind;                                                     // and main, and aux
+    for (int i = 0;i < PIC_COLUMNS * 3;i += 4) { memcpy(&w,p + i,4);a = TURN(a ^ w,13) * 0x9E3779B1u;b = TURN(b ^ w,17) * 0x85EBCA6Bu; }
+    if (!all && seen[l->line].a == a && seen[l->line].b == b) return false;
+    seen[l->line].a = a;seen[l->line].b = b;
+    return true;
+}
+
+/**
+ * @brief      Draw a line. Two dots are four pixels of the display, which are three words.
  */
 static void KEEPINRAM(_Do)(const PICLINE *l) {
-    static bool all = false;
     static uint32_t dots[PIC_DOTS];
-    if (l->line == 0) { all = redraw;redraw = false; }
-    PICLINE *was = &seen[l->line];
-    if (!all && memcmp(was,l,sizeof(*l)) == 0) return;
-    *was = *l;
     PICMake(dots,l);
     uint8_t *buffer = DSPRowBuffer();
     uint32_t *to = (uint32_t *)(buffer + LEFT);
@@ -70,14 +81,16 @@ static void KEEPINRAM(_Do)(const PICLINE *l) {
 
 static bool _QueueInitialise(void) { return true; }
 void VIDLine(const PICLINE *l) {
-    _Do(l);
+    if (_IsWanted(l)) _Do(l);
 }
 bool VIDReady(void) { return true; }
 void VIDFlush(void) { }
+void VIDFrame(void) { }
 
 #else
 
 #define JOBS            (256)                                                       // More than a frame, and a power of 2
+#define MOST_LEFT       (64)                                                        // Of the last frame, for another to be drawn
 #define WAKE_AT         (8)                                                         // Waking the task costs more than queueing.
 #define VIDEO_CORE      (1)
 #define VIDEO_PRIORITY  (3)                                                         // Below the sound's and USB's
@@ -102,21 +115,22 @@ static void KEEPINRAM(_Task)(void *arg) {
 static void KEEPINRAM(_Wake)(void) { if (GET(sleeping)) xTaskNotifyGive(task); }
 
 void KEEPINRAM(VIDLine)(const PICLINE *l) {
+    if (!_IsWanted(l)) return;
     if (added - GET(taken) >= JOBS) { _Wake();while (added - GET(taken) >= JOBS) { } }
     jobs[added % JOBS] = *l;
     SET(added,added + 1);
-    if (l->line == PIC_LINES - 1 || added - GET(taken) >= WAKE_AT) _Wake();
+    if (added - GET(taken) >= WAKE_AT) _Wake();
 }
 
 /**
- * @return     true if all of it is drawn. If not, make sure that it is being : a few lines that are left
- *             would have nothing else to wake the task.
+ * @brief      The end of a frame : draw what is left. One that is cut short has no last line to wake the task.
  */
-bool KEEPINRAM(VIDReady)(void) {
-    if (GET(taken) == GET(added)) return true;
-    _Wake();
-    return false;
-}
+void KEEPINRAM(VIDFrame)(void) { if (GET(taken) != added) _Wake(); }
+
+/**
+ * @return     true if another frame can be drawn, as nearly all of the last one is.
+ */
+bool KEEPINRAM(VIDReady)(void) { return added - GET(taken) < MOST_LEFT; }
 
 /**
  * @brief      Wait until everything queued is drawn, as the frame buffer is wanted.
@@ -124,7 +138,7 @@ bool KEEPINRAM(VIDReady)(void) {
 void VIDFlush(void) {
     if (xTaskGetCurrentTaskHandle() == task) return;                                // (It is the drawing that wants it.)
     _Wake();
-    while (!VIDReady()) vTaskDelay(1);
+    while (GET(taken) != added) vTaskDelay(1);
 }
 
 static bool _QueueInitialise(void) {
@@ -137,9 +151,6 @@ static bool _QueueInitialise(void) {
 
 #endif
 
-bool VIDInitialise(void) {
-    seen = _Allocate(PIC_LINES * sizeof(PICLINE),false);
-    return seen != NULL && _QueueInitialise();
-}
+bool VIDInitialise(void) { return _QueueInitialise(); }
 
 void VIDRedraw(void) { redraw = true; }

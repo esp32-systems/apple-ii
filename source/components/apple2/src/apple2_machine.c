@@ -20,8 +20,14 @@
 #include <stdio.h>
 #include "common_module.h"
 #include "apple2_machine.h"
+#ifdef CPU_DEBUGGER
+#include "cpu_debugger.h"
+#endif
 
 #define ACCESS          (3)                                                         // Cycles from the start of an instruction to when it uses a chip, usually
+#define MOUSE_LINES     (3)                                                         // Between two steps of the mouse
+#define MOUSE_MOST      (200)
+#define TURBO_MOST      (32)
 #define BLANK           (25)                                                        // Cycles at the start of a line
 #define NO_DISK_FRAMES  (180)                                                       // From a restart. A IIc has looked for a disk by now.
 #define FLASH_FRAMES    (16)
@@ -40,6 +46,8 @@ static uint32_t frame = 0;
 static PICLINE picture;
 static uint8_t paddles[4] = { 127,127,127,127 };
 static bool buttons[3];
+static bool isTurbo = false;
+static int turboRate = 1,rate = 1;                                                  // The CPU's cycles in each of the machine's
 
 int64_t A2Clock(void) { return now; }
 void A2SetPaddle(int n,int value) { paddles[n] = value; }
@@ -120,7 +128,7 @@ static bool isAsserted = false;
  * @brief      While an interrupt is on, the CPU is run without looking for the next. So when it goes off, look again.
  */
 static void KEEPINRAM(_CheckInterrupt)(int64_t t) {
-    bool is = IS_IIC && apple2.isVBL && apple2.canVBL;
+    bool is = IS_IIC && ((apple2.isVBL && apple2.canVBL) || apple2.mouse[0].isOn || apple2.mouse[1].isOn);
     if (!IS_IIC) for (int i = 0;i < APPLE2_CARDS;i++) is |= VIAInterrupt(&apple2.via[i],t);
     if (isAsserted && !is) CPUStop();
     isAsserted = is;
@@ -174,6 +182,8 @@ static void KEEPINRAM(_SetPicture)(int reg,int64_t t) {
     APPLE2MEMORY *m = &apple2Memory;
     const bool is = reg & 1;
     if (IS_IIC && !apple2.isIOUOff && reg >= 8) {                                   // The mouse's, and whether the picture can interrupt
+        if ((reg >> 1) == 4) apple2.canMouse = is;
+        if ((reg >> 1) >= 6) apple2.mouse[(reg >> 1) - 6].isRising = !is;
         if ((reg >> 1) == 5) { apple2.canVBL = is;if (!is) apple2.isVBL = false;_CheckInterrupt(t); }
         return;
     }
@@ -197,9 +207,9 @@ static bool KEEPINRAM(_Switch)(int reg) {
         case 2:     return m->isCardRead;
         case 3:     return m->isAuxRead;
         case 4:     return m->isAuxWrite;
-        case 5:     return IS_IIC ? false : m->isInternal;                          // (On a IIc, the mouse's)
+        case 5:     return IS_IIC ? apple2.mouse[0].isOn : m->isInternal;
         case 6:     return m->isAuxZero;
-        case 7:     return IS_IIC ? false : m->isSlot3;
+        case 7:     return IS_IIC ? apple2.mouse[1].isOn : m->isSlot3;
         case 8:     return m->is80Store;
         case 9:     return IS_IIC ? apple2.isVBL : line < PIC_LINES;
         case 10:    return m->isText;
@@ -218,12 +228,14 @@ static bool KEEPINRAM(_IsPaddleOn)(int n,int64_t t) { return t - apple2.paddlesA
  * @return     $C060 to $C06F
  */
 static bool KEEPINRAM(_Input)(int reg,int64_t t) {
+    if (IS_IIC && reg == 3) return !apple2.isMouseDown;
+    if (IS_IIC && reg >= 6) return apple2.mouse[reg - 6].isForward;
     if (reg >= 1 && reg <= 3) return buttons[reg - 1];
     if (reg >= 4 && reg <= 7) return _IsPaddleOn(reg - 4,t);
     return false;
 }
 
-static int64_t _Time(int left) { return running ? sliceEnd - left + ACCESS : now; }
+static int64_t _Time(int left) { return running ? sliceEnd - left / rate + ACCESS : now; }
 
 /**
  * @brief      What reading and writing both do.
@@ -231,10 +243,11 @@ static int64_t _Time(int left) { return running ? sliceEnd - left + ACCESS : now
 static void KEEPINRAM(_Touch)(uint8_t a,bool isWrite,int64_t t) {
     switch (a >> 4) {
         case 3:     AUDWrite(AUD_SPEAKER,0,t);break;
+        case 4:     if (IS_IIC && a == 0x48) { apple2.mouse[0].isOn = apple2.mouse[1].isOn = false;_CheckInterrupt(t); }break;
         case 5:     _SetPicture(a & 15,t);break;
         case 7:
             if (a == 0x70) { apple2.paddlesAt = t;if (IS_IIC) { apple2.isVBL = false;_CheckInterrupt(t); } }
-            if (IS_IIC && isWrite && a >= 0x7E) apple2.isIOUOff = !(a & 1);
+            if (IS_IIC && isWrite && a >= 0x78) apple2.isIOUOff = !(a & 1);
             break;
         case 8:     MEMSetCard(a & 15,isWrite);break;
     }
@@ -256,7 +269,10 @@ uint8_t KEEPINRAM(A2ReadChip)(uint16_t address,int left) {
         return key | (_Switch(a & 15) ? TOP : 0);
     }
     if (a >= 0xE0 && a < 0xF0) return D2Access(&apple2.disk,a & 15,false,0,t);
+    if (a >= 0xF0 && !IS_IIC) return HRDRead(a & 15);
     _Touch(a,false,t);
+    if (IS_IIC && a >= 0x40 && a < 0x44)
+        return ((a == 0x40) ? apple2.canMouse : (a == 0x41) ? apple2.canVBL : !apple2.mouse[a & 1].isRising) ? TOP : 0;
     if (IS_IIC && (a & 0xF7) >= 0x98 && (a & 0xF7) < 0xB0) return ((a & 3) == 1) ? 0x10 : 0; // Its serial chips : they can always send.
     if (a == 0x7F && isIIe) return (_Floating(t) & ~TOP) | (apple2Memory.isDouble ? 0 : TOP);
     if (a == 0x7E && IS_IIC) return apple2.isIOUOff ? 0 : TOP;
@@ -278,6 +294,7 @@ void KEEPINRAM(A2WriteChip)(uint16_t address,uint8_t d,int left) {
     if (a < 0x10) { if (IS_IIE(apple2.model)) _SetMemory(a,t);return; }
     if (a < 0x20) { apple2.key &= ~TOP;return; }
     if (a >= 0xE0 && a < 0xF0) { D2Access(&apple2.disk,a & 15,true,d,t);return; }
+    if (a >= 0xF0 && !IS_IIC) { HRDWrite(a & 15);return; }
     _Touch(a,true,t);
 }
 
@@ -298,10 +315,38 @@ static void KEEPINRAM(_RunTo)(int64_t end) {
             }
         }
         sliceEnd = next;running = true;
-        const int done = CPUExecute((int)(next - now));
+        rate = (isTurbo && !D2IsTurning(&apple2.disk,now)) ? turboRate : 1;         // A program that reads the disk counts cycles.
+        const int done = CPUExecute((int)(next - now) * rate);
         running = false;
-        now += (done > 0) ? done : 1;
+        now += (done >= rate) ? done / rate : 1;
         A2GetStatistics()->cycles += done;
+    }
+}
+
+//
+//      The IIc's mouse interrupts for each step that it moves, and its ROM looks at which way. Here they are a few lines apart, so
+//      that the ROM has time for each.
+//
+void A2MoveMouse(int dx,int dy) {
+    const int by[2] = { dx,dy };
+    for (int i = 0;i < 2;i++) {
+        int *left = &apple2.mouse[i].left;
+        *left = (!IS_IIC || !apple2.canMouse) ? 0 : *left + by[i];
+        if (*left > MOUSE_MOST) *left = MOUSE_MOST;
+        if (*left < -MOUSE_MOST) *left = -MOUSE_MOST;
+    }
+}
+
+void A2SetMouseButton(bool isDown) { apple2.isMouseDown = isDown; }
+
+static void KEEPINRAM(_StepMouse)(void) {
+    for (int i = 0;i < 2;i++) {
+        typeof(apple2.mouse[0]) *m = &apple2.mouse[i];
+        if (m->left == 0 || m->isOn || !apple2.canMouse) continue;
+        const bool isMore = m->left > 0;
+        m->left += isMore ? -1 : 1;
+        m->isForward = (isMore == m->isRising) != (i == 1);                         // It is the other half of the mouse's wheel.
+        m->isOn = true;
     }
 }
 
@@ -311,11 +356,12 @@ static void KEEPINRAM(_RunTo)(int64_t end) {
  * @param[in]  draw  Show it
  */
 void KEEPINRAM(A2RunFrame)(bool draw) {
-    KEYUpdate();DSKUpdate();
+    KEYUpdate();DSKUpdate();HRDUpdate();
     for (line = 0;line < APPLE2_LINES;line++) {
         drawing = draw && line < PIC_LINES;
         drawn = 0;
         if (line == PIC_LINES && IS_IIC && apple2.canVBL) apple2.isVBL = true;        // (Until it's allowed, $C019 stays off.)
+        if (IS_IIC && line % MOUSE_LINES == 0) _StepMouse();
         const int64_t end = lineStart + APPLE2_LINE;
         _RunTo(end);
         if (drawing) {
@@ -327,7 +373,7 @@ void KEEPINRAM(A2RunFrame)(bool draw) {
     }
     line = 0;drawing = false;
     if (++frame == NO_DISK_FRAMES && IS_IIC && DSKWhere(0)[0] == '\0') A2PressReset(); // It goes to BASIC.
-    AUDAdvance(now);
+    AUDAdvance(now);VIDFrame();
 }
 
 /**
@@ -336,7 +382,9 @@ void KEEPINRAM(A2RunFrame)(bool draw) {
 void A2PressReset(void) {
     if (IS_IIE(apple2.model)) MEMClear();
     else { apple2Memory.isCardRead = false;MEMMapAll(); }
-    apple2.isIOUOff = true;apple2.canVBL = apple2.isVBL = false;
+    apple2.isIOUOff = true;apple2.canVBL = apple2.isVBL = apple2.canMouse = false;
+    memset(apple2.mouse,0,sizeof(apple2.mouse));
+    for (int i = 0;i < 2;i++) apple2.mouse[i].isRising = true;
     D2Reset(&apple2.disk);
     _ResetSound(now);
     CPUReset();
@@ -412,4 +460,40 @@ void A2Reset(void) {
 }
 
 void A2SetROMs(const ROMFILE *files) { memcpy(roms,files,sizeof(roms)); }
-bool A2Initialise(void) { PICSetMonitor(PIC_COLOUR);return MEMInitialise() && VIDInitialise(); }
+
+void A2SetTurbo(bool on) { isTurbo = on;turboRate = 1; }
+bool A2GetTurbo(void) { return isTurbo; }
+
+/**
+ * @brief      After a frame : change turbo's speed for what is left of the time.
+ *
+ * @param[in]  taken  What it took, in microseconds
+ * @param[in]  most   What it should
+ */
+void A2AdjustTurbo(int taken,int most) {
+    if (!isTurbo || taken <= 0 || rate != turboRate) return;                        // (Not while a disk turns.)
+    int better = turboRate * most / taken;
+    if (better > turboRate + 1) better = turboRate + 1;                             // Slowly up, but straight down.
+    turboRate = (better < 1) ? 1 : (better > TURBO_MOST) ? TURBO_MOST : better;
+}
+
+#ifdef CPU_DEBUGGER
+static void _DebugInfo(int item,const char **name,char *value) {
+    static const char *names[9] = { "TRK","LIN","KEY","","","","COL","","" };
+    *name = names[item];
+    const int values[3] = { apple2.disk.drive[apple2.disk.selected].halfTrack / 2,line,apple2.key };
+    if (item < 3) sprintf(value,"%02X",values[item]);
+    if (item == 6) sprintf(value,"%d",drawn);
+}
+#define PAGE_SIZE       (0x4000)
+static uint8_t _DebugPage(int page,uint16_t offset) { return apple2Memory.ram[(page * PAGE_SIZE + offset) & (APPLE2_RAM - 1)]; }
+#endif
+
+bool A2Initialise(void) {
+    #ifdef CPU_DEBUGGER
+    DBGSetMachine(MEMPeek,_DebugInfo,A2PressReset);
+    DBGSetPages(_DebugPage,APPLE2_RAM / PAGE_SIZE,0);
+    #endif
+    PICSetMonitor(PIC_COLOUR);
+    return MEMInitialise() && VIDInitialise();
+}

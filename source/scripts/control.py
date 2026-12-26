@@ -453,10 +453,12 @@ def Main():
                                 joined with + go together (left+fire)
   break                         press RESET
   sound                         what was played in the last 10ms
-  disk [drive] [name | -]       what is in the drives (1 and 2), or change it (- for nothing)
+  disk [1 | 2 | h1 | h2] [name | -]   what is in the drives and hard disks, or change one (- for nothing)
   pause / resume                stop and start it
   run <frames>                  run that many frames, then pause
   profile [core] [lines]        where the board's time goes, by function or line, over 2 seconds
+  mouse <right> <down> [press]  move the IIc's mouse, and hold its button or let it go
+  turbo [on | off]              the CPU as fast as it will go
   speed [n]                     show or set the speed : 1-16 times, 0 flat out
   status                        paused or not, and the frame count
   network                       its state, and its address
@@ -563,10 +565,11 @@ def Run(link,words,args):
         print("{0} from top to bottom (of 65535)".format(max(left) - min(left)) +
               (", about {0:.0f}Hz".format(48000 * (len(ups) - 1) / (ups[-1] - ups[0])) if len(ups) > 1 else ""))
     elif command == "disk":
-        Need(words,0,2,"disk [drive] [name | -]")
-        if words and words[0] not in ("1","2"): raise ControlError("The drives are 1 and 2")
-        for drive in words[0] if words else "12":
-            name = link.Command("DISK",str(int(drive) - 1),*[ Name(w) for w in words[1:] ],timeout = 60)
+        Need(words,0,2,"disk [1 | 2 | h1 | h2] [name | -]")
+        places = { "1":0,"2":1,"h1":2,"h2":3 }
+        if words and words[0].lower() not in places: raise ControlError("They are " + " ".join(places))
+        for drive in [ words[0].lower() ] if words else places:
+            name = link.Command("DISK",str(places[drive]),*[ Name(w) for w in words[1:] ],timeout = 60)
             print("{0} : {1}".format(drive,bytes.fromhex(name).decode("utf-8") or "nothing"))
     elif command == "switches":
         Need(words,0,0,"switches")
@@ -586,6 +589,12 @@ def Run(link,words,args):
     elif command == "profile":
         Need(words,0,2,"profile [core] [lines]")
         Profile(link,"1" in words,"lines" in words)
+    elif command == "mouse":
+        Need(words,2,3,"mouse <right> <down> [press]")
+        link.Command("MOUSE",*[ "{0:X}".format(int(w) & 0xFFFF) for w in words[:2] ],"1" if len(words) == 3 else "0")
+    elif command == "turbo":
+        Need(words,0,1,"turbo [on | off]")
+        print("on" if link.Command("TURBO",*[ "1" if w == "on" else "0" for w in words ]) == "1" else "off")
     elif command == "speed":
         Need(words,0,1,"speed [n]")
         n = int(link.Command("SPEED",*["{0:X}".format(int(w)) for w in words]),16)

@@ -26,6 +26,17 @@ foreach(part ${LIBRARY_PARTS})
 endforeach()
 
 #
+#       The CPU debugger (Scroll Lock), only in applications that ask for it : CPU_DEBUGGER = 1 in the
+#       application's Makefile, which board.make passes in the environment.
+#
+set(CPU_DEBUGGER "$ENV{CPU_DEBUGGER}")
+if (CPU_DEBUGGER STREQUAL "ON")
+    file(GLOB debugger_sources ${CMAKE_CURRENT_LIST_DIR}/cpu6502/debugger/*.c)
+    list(APPEND LIBRARY_SOURCES ${debugger_sources})
+endif()
+list(APPEND LIBRARY_INCLUDES cpu6502/debugger)
+
+#
 #       TinyUSB (the USB host : ESP-IDF's own cannot reach low speed devices through the
 #       board's hub) is downloaded once, into <repository>/build/tinyusb-<version>, and its
 #       host sources are built as part of the library. usb/include/tusb_config.h sets it up.
@@ -54,6 +65,9 @@ idf_component_register(
 )
 
 target_compile_definitions(${COMPONENT_LIB} PUBLIC DEBUG)
+if (CPU_DEBUGGER STREQUAL "ON")
+    target_compile_definitions(${COMPONENT_LIB} PUBLIC CPU_DEBUGGER)
+endif()
 #
 #       commit.h (BUILD_COMMIT, the git commit), written at every build : see commit.cmake.
 #

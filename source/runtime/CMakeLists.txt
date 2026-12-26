@@ -36,6 +36,15 @@ if (NOT DEFINED BACKSLASH)
 endif()
 add_compile_definitions(BACKSLASH=${BACKSLASH})
 
+#
+#       The CPU debugger, as on the board, only if the application asks for it
+#       (CPU_DEBUGGER = 1 in its Makefile). -debug starts it stopped.
+#
+option(CPU_DEBUGGER "Include the CPU debugger" OFF)
+if (CPU_DEBUGGER)
+    add_compile_definitions(CPU_DEBUGGER)
+endif()
+
 add_compile_options(-Wall -Wno-unused-variable -Wno-unused-function -Werror -Wno-char-subscripts)
 #
 #       Include directories : the runtime's, and each part's.
@@ -46,6 +55,7 @@ include_directories(${LIBDIR}/include)
 foreach(part common display usb keyboard hid sound storage roms network cpu65c02 cpu6502 via ay8912 disk2 a2video apple2 control)
     include_directories(${LIBDIR}/${part}/include)
 endforeach()
+include_directories(${LIBDIR}/cpu6502/debugger)
 
 find_package(SDL3 REQUIRED CONFIG COMPONENTS SDL3)
 #
@@ -94,6 +104,10 @@ file(GLOB_RECURSE SHARED_LIB
     "${LIBDIR}/apple2/src/*.c"
     "${LIBDIR}/cpu65c02/src/*.c"
     "${LIBDIR}/network/src/network.c")
+if (CPU_DEBUGGER)
+    file(GLOB debugger_sources "${LIBDIR}/cpu6502/debugger/*.c")
+    list(APPEND SHARED_LIB ${debugger_sources})
+endif()
 list(APPEND SHARED_LIB
     ${LIBDIR}/display/src/draw.c
     ${LIBDIR}/sound/src/beep.c

@@ -74,7 +74,8 @@ static int selected = 0;
 static uint8_t keyQueue[KEYS];                                                      // From the keyboard's handler
 static uint32_t keysIn = 0,keysOut = 0;
 static bool browsing = false;                                                       // Choosing a file
-static int browsingFor = 0;                                                         // This drive
+#define HARD            (D2_DRIVES)
+static int browsingFor = 0;                                                         // This drive, or HARD on
 static ENTRY *entries = NULL;                                                       // What is in the directory
 static int entryCount,entry,top;                                                    // How many, the one chosen, the first shown
 static char directory[FS_MAXFILENAMESIZE+1] = "";                                   // Where it is looking
@@ -139,6 +140,13 @@ static void _ChangeKeyboard(int direction) { KEYSetUK(!KEYGetUK()); }
 static void _Browse(int what);
 static void _BrowseA(void) { _Browse(0); }
 static void _BrowseB(void) { _Browse(1); }
+static void _HardIn(int drive,char *buffer,int size) { snprintf(buffer,size,"%s",(A2GetModel() == MODEL_IIC) ? "(not a IIc)" : HRDWhere(drive)[0] ? _Last(HRDWhere(drive)) : "Empty"); }
+static void _HardA(char *buffer,int size) { _HardIn(0,buffer,size); }
+static void _HardB(char *buffer,int size) { _HardIn(1,buffer,size); }
+static void _BrowseHardA(void) { _Browse(HARD); }
+static void _BrowseHardB(void) { _Browse(HARD + 1); }
+static void _Turbo(char *buffer,int size) { snprintf(buffer,size,"%s",A2GetTurbo() ? "Turbo" : "Real"); }
+static void _ChangeTurbo(int direction) { A2SetTurbo(!A2GetTurbo()); }
 static void _Model(char *buffer,int size) { snprintf(buffer,size,"%s",A2ModelName(A2GetModel())); }
 
 /**
@@ -162,8 +170,11 @@ static const ITEM items[] = {
     { NULL,NULL,NULL,NULL },
     { "Drive 1",_DiskA,NULL,_BrowseA },
     { "Drive 2",_DiskB,NULL,_BrowseB },
+    { "Hard disk 1",_HardA,NULL,_BrowseHardA },
+    { "Hard disk 2",_HardB,NULL,_BrowseHardB },
     { "Disk speed",_FastDisk,_ChangeFastDisk,NULL },
     { NULL,NULL,NULL,NULL },
+    { "CPU",_Turbo,_ChangeTurbo,NULL },
     { "Speed",_Speed,_ChangeSpeed,NULL },
     { "Volume",_Volume,_ChangeVolume,NULL },
     { "Monitor",_Monitor,_ChangeMonitor,NULL },
@@ -183,9 +194,10 @@ static const ITEM items[] = {
 // *******************************************************************************************
 
 //
-//      It lists the directories and the disks, and "(none)". The Apple isn't reset.
+//      It lists the directories the disks, "(none)", and a new one. The Apple isn't reset.
 //
 #define NOTHING_IN      "(none)"
+#define NEW_ONE         "(make an empty one here)"
 
 static int _Compare(const void *a,const void *b) {
     const ENTRY *ea = a,*eb = b;
@@ -194,9 +206,9 @@ static int _Compare(const void *a,const void *b) {
 }
 
 static bool _IsWanted(const char *name) {
-    static const char *disks[] = { ".dsk",".do",".po",".nib",NULL };
+    static const char *disks[] = { ".dsk",".do",".po",".nib",".2mg",".woz",NULL },*hard[] = { ".hdv",".po",".2mg",NULL };
     const char *type = strrchr(name,'.');
-    for (const char **t = disks;type != NULL && *t != NULL;t++) if (strcasecmp(type,*t) == 0) return true;
+    for (const char **t = (browsingFor >= HARD) ? hard : disks;type != NULL && *t != NULL;t++) if (strcasecmp(type,*t) == 0) return true;
     return false;
 }
 
@@ -207,7 +219,7 @@ static void _AddEntry(const char *name,bool isDirectory) {
 
 static void _ReadDirectory(void) {
     entryCount = entry = top = 0;
-    _AddEntry(NOTHING_IN,false);
+    _AddEntry(NOTHING_IN,false);_AddEntry(NEW_ONE,false);
     if (strcmp(directory,"/") != 0) _AddEntry("..",true);
     int first = entryCount;
     int32_t h = FSOpenDirectory(directory);
@@ -226,13 +238,29 @@ static void _Browse(int what) {
     if (!STGIsAvailable()) { _Say("There is no storage");return; }
     if (entries == NULL) entries = malloc(sizeof(ENTRY) * MAX_ENTRIES);
     if (entries == NULL) { _Say("There is no memory for it");return; }
-    const char *last = DSKWhere(what);
+    const char *last = (what >= HARD) ? HRDWhere(what - HARD) : DSKWhere(what);
     if (last[0] == '\0') last = DSKWhere(0);
     snprintf(directory,sizeof(directory),"%s",(last[0] == '/') ? last : "/");       // It starts where the last one is.
     char *slash = strrchr(directory,'/');
     slash[(slash == directory) ? 1 : 0] = '\0';
     browsing = true;browsingFor = what;
     _ReadDirectory();
+}
+
+/**
+ * @brief      Make an empty disk or hard disk in this directory. Its name is new.dsk, or new2.dsk and so on if that is there.
+ */
+static bool _Create(char *name) {
+    FSOBJECTINFO info;
+    for (int n = 1;n < 100;n++) {
+        char number[4] = "";
+        if (n > 1) snprintf(number,sizeof(number),"%d",n);
+        const int length = snprintf(name,FS_MAXFILENAMESIZE+1,"%s/new%s%s",directory[1] ? directory : "",number,(browsingFor >= HARD) ? ".hdv" : ".dsk");
+        if (length > FS_MAXFILENAMESIZE) return false;
+        if (FSStatus(name,&info) == 0) continue;
+        return (browsingFor >= HARD) ? HRDCreate(name) : DSKCreate(name);
+    }
+    return false;
 }
 
 /**
@@ -254,7 +282,8 @@ static void _ChooseEntry(void) {
     strcat(name,e->name);
     if (e->isDirectory) { strcpy(directory,name);_ReadDirectory();return; }         // Into one
     if (strcmp(e->name,NOTHING_IN) == 0) name[0] = '\0';
-    if (!DSKInsert(browsingFor,name)) { _Say("It can't be used");return; }
+    if (strcmp(e->name,NEW_ONE) == 0 && !_Create(name)) { _Say("It can't be made");return; }
+    if (!((browsingFor >= HARD) ? HRDInsert(browsingFor - HARD,name) : DSKInsert(browsingFor,name))) { _Say("It can't be used");return; }
     settingsChanged = true;browsing = false;
 }
 
@@ -288,7 +317,7 @@ static void _DrawCharacter(uint8_t *fb,int column,int row,uint8_t c,uint32_t ink
  * @brief      Work out what is shown, and draw it.
  */
 static void _Draw(void) {
-    static const char *titles[] = { "Drive 1","Drive 2" };
+    static const char *titles[] = { "Drive 1","Drive 2","Hard disk 1","Hard disk 2" };
     const char *title = browsing ? titles[browsingFor] : "Apple II";
     memset(text,' ',sizeof(text));
     for (int row = 0;row < ROWS;row++) text[row][COLUMNS] = '\0';

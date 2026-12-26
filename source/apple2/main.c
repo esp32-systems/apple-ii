@@ -12,8 +12,10 @@
 //      In the runtime, these options can be given (help.txt has them too) :
 //
 //          -model <name>       ii, ii+, iie, enhanced or iic
-//          -load <file>        A disk from the PC : .dsk, .do, .po or .nib. It starts
+//          -load <file>        A disk from the PC : .dsk, .do, .po, .nib, .2mg, .woz or .hdv. It starts
 //          -1 -2 <path>        A disk on the storage, in drive 1 or 2
+//          -h1 -h2 <path>      A hard disk on the storage
+//          -turbo              The CPU as fast as it will go
 //          -speed <n>          Run at n times the speed, 1-16 ; 0 is flat out
 //          -frames <n>         Run for n frames, then close
 //          -screenshot <file>  Save the display (a PPM file on the PC) when it closes
@@ -27,12 +29,15 @@
 #include "control_module.h"
 #include "input.h"
 #include "menu.h"
+#ifdef CPU_DEBUGGER
+#include "cpu_debugger.h"
+#endif
 #include <string.h>
 #include <strings.h>
 #include <stdlib.h>
 
 #define FLAT_OUT_US     (14000)
-#define MOST_LOADED     (1024 * 1024)
+#define MOST_LOADED     (33 * 1024 * 1024)
 
 static ROMFILE roms[APPLE2_ROMS + 1] = {                                            // In apple2_machine.h's order, with MAME's names. Which are needed depends on the model
     { "341-0001-00.e0",0x800,true },{ "341-0002-00.e8",0x800,true },{ "341-0003-00.f0",0x800,true },{ "341-0004-00.f8",0x800,true },
@@ -65,7 +70,7 @@ static bool _Load(const char *file) {
     const char *name = strrchr(file,'/');
     char where[FS_MAXFILENAMESIZE+1];
     snprintf(where,sizeof(where),"/%s",(name == NULL) ? file : name + 1);
-    const bool ok = size > 0 && DSKInsertData(0,where,data,size);
+    const bool ok = size > 0 && (DSKInsertData(0,where,data,size) || HRDInsertData(0,where,data,size));
     free(data);
     return ok;
 }
@@ -114,8 +119,12 @@ int MAINPROGRAM(void) {
     if (!AUDInitialise(SNDGetSampleFrequency())) return 1;
     SNDSetSource(AUDFill);
     INPInitialise();
+    #ifdef CPU_DEBUGGER
+    DBGSetIdle(CTLUpdate);
+    #endif
     SETSetVolume(SETGetVolume());
     SETLoad();
+    for (int i = 0;i < COMArgumentCount();i++) if (strcmp(COMArgument(i),"-turbo") == 0) A2SetTurbo(true);
     for (int i = 0;i + 1 < COMArgumentCount();i++) {
         const char *option = COMArgument(i),*value = COMArgument(i + 1);
         if (strcmp(option,"-model") == 0) _SetModel(value);
@@ -125,6 +134,7 @@ int MAINPROGRAM(void) {
         if (strcmp(option,"-dump") == 0) dump = value;
         if (strcmp(option,"-type") == 0) text = value;
         if ((strcmp(option,"-1") == 0 || strcmp(option,"-2") == 0) && !DSKInsert(option[1] - '1',value)) LOG("%s can't be used as a disk",value);
+        if ((strcmp(option,"-h1") == 0 || strcmp(option,"-h2") == 0) && !HRDInsert(option[2] - '1',value)) LOG("%s can't be used as a hard disk",value);
         if (strcmp(option,"-load") == 0) { if (!_Load(value)) { LOG("%s can't be loaded",value);return 1; } }
         if (strcmp(option,"-samples") == 0) { samples = fopen(value,"wb");AUDSetTap(_SaveSample); }
     }
@@ -145,6 +155,7 @@ int MAINPROGRAM(void) {
         COMUpdate();
     }
 done:
+    HRDFlush();
     DSKReset();                                                                     // (It saves what was written.)
     if (samples != NULL) fclose(samples);
     if (dump != NULL) { FILE *f = fopen(dump,"wb");if (f != NULL) { fwrite(apple2Memory.ram,1,APPLE2_RAM,f);fclose(f); } }

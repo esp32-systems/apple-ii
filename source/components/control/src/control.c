@@ -41,10 +41,13 @@
 //                                  enhanced IIe, 4 a IIc
 //      JOYSTICK <n> <bits>         Hold a joystick, 1 or 2 : 1 up, 2 down, 4 left, 8 right, 10 and 20 its buttons ; 0 lets go
 //      TYPE <text>                 Type it
-//      DISK <drive> [<name>]       OK <name> : what is in a drive (0 or 1), or put one in, or - for none
+//      DISK <drive> [<name>]       OK <name> : what is in a drive (0 or 1), or put one in, or - for none.
+//                                  2 and 3 are the hard disks
 //      PAUSE, RESUME               Stop and start the Apple
 //      RUN <frames>                Run that many frames, then pause
 //      SPEED [n]                   OK <n> : times real speed, 0 flat out
+//      TURBO [n]                   OK <n> : 1 if the CPU runs as fast as it will go
+//      MOUSE <x> <y> <button>      Move the IIc's mouse, by numbers of 16 bits with a sign. The button is 1 if it is down
 //      KEYS <modifiers> [codes]    Hold these USB keys (hex pairs, 6 at most), until the next KEYS
 //      NETWORK [<in>]              OK <state> <address> : 0 off, 1 broken, 2 no cable, 3 no address,
 //                                  4 ready. <in> 0 pretends that the cable is out, 1 in
@@ -357,6 +360,19 @@ static void _Type(void) {
     _Reply("OK");
 }
 
+static void _Mouse(void) {
+    uint32_t dx,dy,isDown;
+    if (!_Number(1,&dx) || !_Number(2,&dy) || !_Number(3,&isDown)) { _Error("numbers",0);return; }
+    A2MoveMouse((int16_t)dx,(int16_t)dy);A2SetMouseButton(isDown != 0);
+    _Reply("OK");
+}
+
+static void _Turbo(void) {
+    uint32_t on;
+    if (_Number(1,&on)) A2SetTurbo(on != 0);
+    _Reply("OK");_AddText(" %X",A2GetTurbo());
+}
+
 static void _Speed(void) {
     uint32_t n;
     if (argumentCount > 1) {
@@ -394,10 +410,17 @@ static void _Joystick(void) {
 static void _Disk(void) {
     char name[FS_MAXFILENAMESIZE+1];
     uint32_t drive;
-    if (!_Number(1,&drive) || drive >= D2_DRIVES) { _Error("drive",0);return; }
-    if (argumentCount > 2 && (!_Name(2,name) || !DSKInsert(drive,(strcmp(name,"-") == 0) ? "" : name))) { _Error("open",0);return; }
+    if (!_Number(1,&drive) || drive >= D2_DRIVES + HRD_DRIVES) { _Error("drive",0);return; }
+    const bool isHard = drive >= D2_DRIVES;
+    if (isHard) drive -= D2_DRIVES;
+    if (argumentCount > 2) {
+        if (!_Name(2,name)) { _Error("name",0);return; }
+        if (strcmp(name,"-") == 0) name[0] = '\0';
+        if (!(isHard ? HRDInsert(drive,name) : DSKInsert(drive,name))) { _Error("open",0);return; }
+    }
+    const char *is = isHard ? HRDWhere(drive) : DSKWhere(drive);
     _Reply("OK ");
-    _AddHex((const uint8_t *)DSKWhere(drive),strlen(DSKWhere(drive)));
+    _AddHex((const uint8_t *)is,strlen(is));
 }
 
 static void _Switches(void) {
@@ -517,6 +540,8 @@ static void _Execute(void) {
     else if (strcmp(word,"RESUME") == 0) { A2Pause(false);_Reply("OK"); }
     else if (strcmp(word,"RUN") == 0) _Run();
     else if (strcmp(word,"SPEED") == 0) _Speed();
+    else if (strcmp(word,"TURBO") == 0) _Turbo();
+    else if (strcmp(word,"MOUSE") == 0) _Mouse();
     else if (strcmp(word,"REPORT") == 0) _Report();
     else if (strcmp(word,"NETWORK") == 0) _Network();
     else if (strcmp(word,"KEYS") == 0) _Keys();

@@ -11,9 +11,13 @@
 
 #include "common_module.h"
 #include "apple2_machine.h"
+#ifdef CPU_DEBUGGER
+#include "cpu_debugger.h"
+#endif
 
 #define SEEN_US         (16000)                                                     // Faster than real : drawn this often,
 #define LATE_US         (40000)                                                     // and when late, this often
+#define TURBO_PERCENT   (95)                                                        // Of a frame, for turbo. The rest is USB and so on
 #define FRAME_US        ((int64_t)APPLE2_FRAME * 1000000 / APPLE2_CLOCK)
 
 static int speed = 1;
@@ -59,10 +63,18 @@ bool A2Update(void) {
     if (isFlatOut || speed != 1) draw = now - lastDrawn >= SEEN_US;
     if (!VIDReady()) draw = false;                                                  // The machine never waits for the picture.
     if (drawNext) { drawNext = false;draw = true; }
+    #ifdef CPU_DEBUGGER
+    static bool wasShowing = false;                                                 // Don't draw over its screen.
+    const bool isShowing = DBGIsShowing();
+    if (isShowing) draw = false; else if (wasShowing) VIDRedraw();
+    wasShowing = isShowing;
+    #endif
     if (draw) { lastDrawn = now;statistics.drawn++; }
     A2RunFrame(draw);
     statistics.frames++;
     if (framesLeft != 0) framesLeft--;
-    statistics.busy += COMClockMicroseconds() - now;
+    const int taken = COMClockMicroseconds() - now;
+    statistics.busy += taken;
+    if (!isFlatOut) A2AdjustTurbo(taken,FRAME_US / speed * TURBO_PERCENT / 100);
     return true;
 }

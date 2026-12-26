@@ -39,6 +39,34 @@ static void _Seek(int track) {                                                  
     }
 }
 
+//
+//      A .woz file, of tracks made of the same bytes. Those that synchronise have two more bits, which are 0.
+//
+static uint8_t woz[1536 + D2_TRACKS * 13 * 512];
+
+static void _Put(uint8_t *p,uint32_t v,int bytes) { while (bytes-- > 0) { *p++ = v;v >>= 8; } }
+
+static int _MakeWoz(const uint8_t *tracks) {
+    memset(woz,0,sizeof(woz));
+    memcpy(woz,"WOZ2\xFF\n\r\n",8);
+    memcpy(woz + 12,"INFO",4);_Put(woz + 16,60,4);woz[20] = 2;woz[21] = 1;woz[20 + 39] = 32;
+    memcpy(woz + 80,"TMAP",4);_Put(woz + 84,160,4);memset(woz + 88,0xFF,160);
+    memcpy(woz + 248,"TRKS",4);_Put(woz + 252,1280 + D2_TRACKS * 13 * 512,4);
+    for (int t = 0;t < D2_TRACKS;t++) {
+        uint8_t *to = woz + 1536 + t * 13 * 512;
+        const uint8_t *from = tracks + t * D2_TRACK_SIZE;
+        int bits = 0;
+        for (int i = 0;i < D2_BUILT_SIZE;i++) {
+            const int run = (i > 0 && from[i - 1] == 0xFF) + (i > 1 && from[i - 2] == 0xFF) + (from[i + 1] == 0xFF) + (from[i + 2] == 0xFF);
+            for (int b = 7;b >= 0;b--,bits++) if (from[i] & (1 << b)) to[bits >> 3] |= 0x80 >> (bits & 7);
+            if (from[i] == 0xFF && run >= 2) bits += 2;
+        }
+        for (int q = t * 4 - 1;q <= t * 4 + 1;q++) if (q >= 0) woz[88 + q] = t;
+        _Put(woz + 256 + t * 8,3 + t * 13,2);_Put(woz + 258 + t * 8,13,2);_Put(woz + 260 + t * 8,bits,4);
+    }
+    return sizeof(woz);
+}
+
 int main(void) {
     static uint8_t sectors[D2_TRACKS][D2_TRACK_DATA],back[D2_TRACK_DATA],read[D2_TRACK_SIZE * 2];
     for (int t = 0;t < D2_TRACKS;t++) for (int i = 0;i < D2_TRACK_DATA;i++) sectors[t][i] = rand();
@@ -85,6 +113,24 @@ int main(void) {
     D2Access(&d,8,false,0,now);
     _Check("It still turns when it is turned off",D2IsTurning(&d,now + 500000),1);
     _Check("but not for long",D2IsTurning(&d,now + 1100000),0);
+
+    static D2BITS bits;
+    uint8_t *tracks = d.drive[0].data;
+    for (int t = 0;t < D2_TRACKS;t++) D2MakeTrack(tracks + t * D2_TRACK_SIZE,sectors[t],254,t);
+    const int size = _MakeWoz(tracks);
+    _Check("It isn't a .woz",D2ReadWoz(&bits,tracks,D2_TRACK_SIZE),0);
+    _Check("A .woz",D2ReadWoz(&bits,woz,size),1);
+    d.drive[0].data = woz;d.drive[0].bits = &bits;d.drive[0].isProtected = true;
+    D2Access(&d,9,false,0,now);
+    int right = 0;
+    for (int t = 0;t < D2_TRACKS;t++) {
+        _Seek(t);
+        D2Access(&d,14,false,0,now);D2Access(&d,12,false,0,now);
+        for (int i = 0;i < D2_TRACK_SIZE;i++) read[i] = _Next();
+        right += D2TakeTrack(back,read,D2_TRACK_SIZE,t) && memcmp(back,sectors[t],sizeof(back)) == 0;
+    }
+    _Check("Its tracks, read as a program does",right,D2_TRACKS);
+    d.drive[0].data = tracks;d.drive[0].bits = NULL;
     printf("%d wrong\n",wrong);
     return wrong != 0;
 }

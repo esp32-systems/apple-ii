@@ -56,6 +56,22 @@ void INPFrame(void) {
     free(toType);toType = NULL;
 }
 
+/**
+ * @brief      What the mouse has done, for the IIc. A step of it is half of one of the PC's.
+ */
+static void _Mouse(void) {
+    static int32_t lastX = 0,lastY = 0;
+    static bool wasMouse = false;
+    int32_t x,y,buttons = 0;
+    if (!HIDGetMouseMovement(&x,&y)) return;
+    if (!wasMouse) { wasMouse = true;lastX = x;lastY = y; }
+    A2MoveMouse((x - lastX) / 2,(y - lastY) / 2);
+    lastX += (x - lastX) / 2 * 2;lastY += (y - lastY) / 2 * 2;
+    HIDGetMouseStatus(NULL,NULL,&buttons);
+    A2SetMouseButton(buttons & 1);
+}
+
 void INPUpdate(void) {
+    _Mouse();
     if (resetWanted) { resetWanted = false;INPRestart(); }
 }

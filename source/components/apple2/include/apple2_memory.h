@@ -30,6 +30,7 @@ extern APPLE2MEMORY apple2Memory;
 bool MEMInitialise(void);
 void MEMReset(int model,const uint8_t *const rom[8],const uint8_t *slots); // rom is what is at $C000 to $FFFF, each 2K, or NULL
 void MEMSetDisk(const uint8_t *rom);                                                // The disk controller's, or NULL
+void MEMSetHard(const uint8_t *from);                                               // and the hard disk card's
 void MEMClear(void);
 void MEMMapAll(void);                                                               // The switches have been changed
 void MEMMapScreen(void);                                                            // Only isPage2 or isHires has

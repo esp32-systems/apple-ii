@@ -25,8 +25,16 @@
 #define D2_SECTORS      (16)
 #define D2_TRACK_DATA   (D2_SECTORS * 256)
 
+#define D2_QUARTERS     (160)                                                       // Quarter tracks, of a .woz
+
+typedef struct {                                                                    // A disk as its bits, which protected ones need. It can't be written to
+    uint32_t at[D2_QUARTERS],bits[D2_QUARTERS];                                     // Where each quarter track is in data, and how many there are. 0 for none
+    int bitTime;                                                                    // Each one's, in 125ns. Usually 32
+} D2BITS;
+
 typedef struct {
     uint8_t *data;                                                                  // D2_TRACK_SIZE for each track, or NULL for no disk
+    D2BITS *bits;                                                                   // Or data is a .woz file, and this is what is where
     int trackSize;                                                                  // How much of that is used
     bool isProtected;
     bool isChanged[D2_TRACKS];                                                      // Written to since it was last saved
@@ -43,6 +51,10 @@ typedef struct {
     int64_t base;                                                                   // and when it began to, in parts of a cycle
     uint8_t latch;
     int seen;                                                                       // The last byte that a program got
+    int64_t bitBase;                                                                // A disk of bits : when the one that is going past began,
+    uint32_t bitAt;                                                                 // which it is,
+    uint8_t head;                                                                   // the last four from the head,
+    bool isHeld,isOneIn;                                                            // and if the latch is full, and the 1 that starts the next has gone past
     int64_t lastRead;                                                               // When a byte was last looked for
 } DISK2;
 
@@ -52,5 +64,6 @@ bool D2IsTurning(const DISK2 *d,int64_t now);
 //
 //      Making a track from 16 sectors, and getting them back. sectors is in the order they are in on the disk.
 //
+bool D2ReadWoz(D2BITS *b,const uint8_t *file,int size);                             // false if it isn't one, or is of a 3.5 inch disk
 void D2MakeTrack(uint8_t *to,const uint8_t *sectors,int volume,int track);
 bool D2TakeTrack(uint8_t *sectors,const uint8_t *from,int size,int track);          // false if any isn't there

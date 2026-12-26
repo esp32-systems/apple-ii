@@ -39,6 +39,9 @@ static int volume = USUAL_VOLUME;
 int SETGetVolume(void) { return volume; }
 void SETSetVolume(int percent) { volume = percent;SNDSetVolume(percent); }
 
+static int _GetTurbo(void) { return A2GetTurbo(); }
+static void _SetTurbo(int on) { A2SetTurbo(on != 0); }
+
 static const struct {
     const char *name;
     int low,high;                                                                   // What it can be
@@ -46,6 +49,7 @@ static const struct {
     void (*set)(int value);
 } settings[] = {
     { "model",0,MODELS - 1,A2GetModel,A2SetModel },                               // In apple2_machine.h's order
+    { "turbo",0,1,_GetTurbo,_SetTurbo },
     { "volume",0,100,SETGetVolume,SETSetVolume },
     { "monitor",0,PIC_MONITORS - 1,PICGetMonitor,PICSetMonitor },                   // PIC_COLOUR first
     { "fastdisk",0,1,A2GetFastDisk,A2SetFastDisk },
@@ -72,6 +76,7 @@ void SETLoad(void) {
         const int number = atoi(value);
         const int drive = line[5] - '0';
         if (strncmp(line,"drive",5) == 0 && drive >= 0 && drive < D2_DRIVES && !DSKInsert(drive,value)) LOG("There is no %s",value);
+        if (strncmp(line,"hard",4) == 0 && (line[4] == '0' || line[4] == '1') && !HRDInsert(line[4] - '0',value)) LOG("There is no %s",value);
         for (int i = 0;i < SETTINGS;i++)
             if (strcmp(line,settings[i].name) == 0 && number >= settings[i].low && number <= settings[i].high) settings[i].set(number);
     }
@@ -88,6 +93,8 @@ bool SETSave(void) {
     for (int i = 0;i < SETTINGS;i++) size += snprintf(data + size,sizeof(data) - size,"%s %d\n",settings[i].name,settings[i].get());
     for (int i = 0;i < D2_DRIVES;i++)
         if (DSKWhere(i)[0] != '\0') size += snprintf(data + size,sizeof(data) - size,"drive%d %s\n",i,DSKWhere(i));
+    for (int i = 0;i < HRD_DRIVES;i++)
+        if (HRDWhere(i)[0] != '\0') size += snprintf(data + size,sizeof(data) - size,"hard%d %s\n",i,HRDWhere(i));
     if (size >= (int)sizeof(data)) return false;
     if (STGIsAvailable()) FSCreateDirectory(DIRECTORY);                             // A new card hasn't got it.
     int32_t h = STGIsAvailable() ? FSOpenMode(FILE_NAME,FSMODE_WRITE | FSMODE_CREATE) : -1;
