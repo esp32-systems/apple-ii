@@ -90,8 +90,16 @@ A USB mouse is the IIc's. The other models have none.
 
 ## The debugger
 
-Scroll Lock stops the Apple, and shows the processor, its program, and memory. F7 runs one instruction, F8 runs a whole subroutine, and F9 stops at the instruction at the top. F5 goes on. F3 shows the RAM, 16K at a time, with F4 and F6. A typed number is the program's address, or the memory's with SHIFT.
+Scroll Lock stops the Apple, and shows the processor, its program, and memory. F7 runs one instruction, F8 runs a whole subroutine, and F9 stops at the instruction at the top. F5 goes on. F3 shows the RAM, 16K at a time, with F4 and F6. A typed number is the program's address, or the memory's with SHIFT. Up and Down move the memory, a screenful at a time. Escape runs too, F1 restarts, and F2 goes back to where it is. Tab shows the picture while it is held.
 
 ## The menu
 
 It chooses the model, the disks and hard disks, the speed, the volume, and a colour, white, green or amber monitor. The model changes at the next restart. What you choose is kept in `apple2.cfg`, which on the board is in `/apple2` on the SD card.
+
+## Controlling it from the PC
+
+`source/scripts/control.py` controls the emulator from a PC while it runs : the board, over its USB-C cable, or with `-r` the PC version, if that was started with `-control`. It copies files, starts programs, presses keys, takes pictures, reads and changes memory, and measures the speed. [control.md](control.md) has all its commands, as `-h` does.
+
+```
+control.py shot   save the display, as shot.png
+```
