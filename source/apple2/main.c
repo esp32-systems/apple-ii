@@ -93,7 +93,7 @@ static bool _CheckROMs(void) {
     missing = A2MissingROMs(A2GetModel());
     for (int i = 0;i < APPLE2_ROMS;i++) if (strstr(missing,roms[i].name) != NULL) roms[i].isOptional = false;
     CTLSetWaiting(true);
-    if (!ROMLoad("apple2",roms,CTLUpdate)) return false;
+    if (!ROMLoad("apple-ii",roms,CTLUpdate)) return false;
     A2SetROMs(roms);
     CTLSetWaiting(false);
     return true;
@@ -114,7 +114,7 @@ int MAINPROGRAM(void) {
     SNDInitialise();
     NETInitialise();
     if (!A2Initialise()) { LOG("Not enough memory");return 1; }
-    if (!ROMLoad("apple2",roms,CTLUpdate)) return 1;
+    if (!ROMLoad("apple-ii",roms,CTLUpdate)) return 1;
     A2SetROMs(roms);
     if (!AUDInitialise(SNDGetSampleFrequency())) return 1;
     SNDSetSource(AUDFill);

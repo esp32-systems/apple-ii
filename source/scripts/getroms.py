@@ -12,13 +12,13 @@
 #
 #       python3 getroms.py <zip file or directory> [directory]
 #
-#       The second is build/roms/apple2 if not given, where the PC's emulator looks as well as in
-#       /roms/apple2 on its storage. "control.py roms" sends them from there to the SD card. They are
+#       The second is build/roms/apple-ii if not given, where the PC's emulator looks as well as in
+#       /roms/apple-ii on its storage. "control.py roms" sends them from there to the SD card. They are
 #       known by their SHA-256. Any that aren't there are listed. See documents/roms.md.
 #
 import hashlib,os,sys,zipfile
 
-TARGET = os.path.join(os.path.dirname(os.path.abspath(__file__)),"../../build/roms/apple2")
+TARGET = os.path.join(os.path.dirname(os.path.abspath(__file__)),"../../build/roms/apple-ii")
 MOST = 131072                                                                   # Bigger files aren't looked at
 ROMS = {                                                                        # Their SHA-256s
     "3a5137fa95b0a2e4a60a975a97d04abd89425295ee352aa17a3da348764d4f27":"341-0001-00.e0",

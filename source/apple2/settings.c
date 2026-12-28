@@ -28,8 +28,8 @@
 #define DIRECTORY       "/"
 #define FILE_NAME       "/apple2.cfg"
 #else
-#define DIRECTORY       "/apple2"
-#define FILE_NAME       "/apple2/apple2.cfg"                                            // The rest of the card is for other things.
+#define DIRECTORY       "/apple-ii"
+#define FILE_NAME       "/apple-ii/apple2.cfg"                                            // The rest of the card is for other things.
 #endif
 #define FILE_SIZE       (1024)                                                      // The most that is read
 #define USUAL_VOLUME    (70)

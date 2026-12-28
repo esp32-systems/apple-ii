@@ -94,7 +94,7 @@ Scroll Lock stops the Apple, and shows the processor, its program, and memory. F
 
 ## The menu
 
-It chooses the model, the disks and hard disks, the speed, the volume, and a colour, white, green or amber monitor. The model changes at the next restart. What you choose is kept in `apple2.cfg`, which on the board is in `/apple2` on the SD card.
+It chooses the model, the disks and hard disks, the speed, the volume, and a colour, white, green or amber monitor. The model changes at the next restart. What you choose is kept in `apple2.cfg`, which on the board is in `/apple-ii` on the SD card.
 
 ## Controlling it from the PC
 

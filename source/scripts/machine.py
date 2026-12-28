@@ -19,7 +19,7 @@ from control import *
 
 NAME = "the Apple"
 GREETING = "APPLE2CONTROL"
-ROMS = "apple2"
+ROMS = "apple-ii"
 HAS = "turbo sound network profile regs load type joy"
 FRAME_RATE = 1020484 / (262 * 65)   # 59.92 frames a second
 REGISTERS = ["A","X","Y","S","P","PC"]

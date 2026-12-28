@@ -428,7 +428,7 @@ const char *A2MissingROMs(int model) {
     needs[count++] = (model == MODEL_IIC) ? -1 : ROM_DISK;                          // (It has its own.)
     names[0] = '\0';
     for (int i = 0;i < count;i++) {
-        if (needs[i] < 0 || ROMTryAgain("apple2",&roms[needs[i]])) continue;
+        if (needs[i] < 0 || ROMTryAgain("apple-ii",&roms[needs[i]])) continue;
         const int n = strlen(names);
         snprintf(names + n,sizeof(names) - n,"%s%s",n ? ", " : "",roms[needs[i]].name);
     }

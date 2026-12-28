@@ -9,7 +9,7 @@
 # *******************************************************************************************
 # *******************************************************************************************
 #
-#       python3 run.py      It needs build/roms/apple2. The disks are made here : nothing else is needed.
+#       python3 run.py      It needs build/roms/apple-ii. The disks are made here : nothing else is needed.
 #
 # *******************************************************************************************
 # *******************************************************************************************
@@ -153,7 +153,7 @@ def Mouse():
     got = open(dump,"rb").read()[WHERE:WHERE + 3]
     return [ ("iic : its ROM follows the mouse",got == bytes([ 70,40,1 ]),got.hex()) ]
 
-if not os.path.exists(os.path.join(ROMS,"apple2/a2c.128")): print("There are no ROMs, so nothing was checked");sys.exit(0)
+if not os.path.exists(os.path.join(ROMS,"apple-ii/a2c.128")): print("There are no ROMs, so nothing was checked");sys.exit(0)
 
 with ThreadPoolExecutor(6) as pool:
     jobs = [ pool.submit(Disks,m) for m in ("ii+","iie","enhanced","iic") ] + [ pool.submit(Hard,m) for m in ("ii+","iie","enhanced") ]
