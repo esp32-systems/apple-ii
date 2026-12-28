@@ -32,7 +32,7 @@ def Check(name,ok,why = ""):
 
 def Storage():
     storage = tempfile.mkdtemp()
-    shutil.copytree(ROMS,os.path.join(storage,"roms"),dirs_exist_ok = True)
+    shutil.copytree(os.path.join(ROMS,"apple-ii"),os.path.join(storage,"apple-ii","system"),dirs_exist_ok = True)
     return storage
 
 def Run(storage,frames,*options):

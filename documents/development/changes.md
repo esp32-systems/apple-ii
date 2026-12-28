@@ -2,7 +2,7 @@
 
 ## Not released yet
 
-- **Its directories on the SD card have the same name as the project** : `/apple2` is now `/apple-ii`, and `/roms/apple2` is `/roms/apple-ii`. Rename yours, or it won't find your files.
+- **On the SD card, everything is in `/apple-ii`** : the ROMs in `/apple-ii/system`, which were in `/roms`. It was `/apple2` for the rest. Move yours, or it won't find them.
 
 ## 28th December 2026 : version 1.3
 

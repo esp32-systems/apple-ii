@@ -28,7 +28,7 @@ If you build it yourself, the file is `source/apple2/build/board/p4/firmware.fac
 
 ### Adding the ROMs
 
-Put the board's SD card in your PC. Create a folder on it called `roms`, and inside that a folder called `apple2`. Copy the ROM files into the `apple2` folder, then put the card back in the board and restart it.
+Put the board's SD card in your PC. Create a folder on it called `apple-ii`, and inside that a folder called `system`. Copy the ROM files into the `system` folder, then put the card back in the board and restart it.
 
 If a ROM is missing, the screen tells you which one. Add it, and restart the board.
 
@@ -49,7 +49,7 @@ sudo usermod -aG dialout $USER
 There is nothing to install: the emulator runs from its own folder.
 
 1. Unpack the Windows download into a folder, such as `C:\apple2`. Keep `apple2.exe` and `SDL3.dll` together.
-2. In that folder, create a folder called `roms`, and inside that a folder called `apple2`.
+2. In that folder, create a folder called `roms`, and inside that a folder called `apple-ii`.
 3. Copy the ROM files into it.
 4. Double-click `apple2.exe`. The Apple starts in BASIC.
 
