@@ -2,7 +2,7 @@
 
 They aren't included, as they are copyright and aren't free to publish.
 
-**Put them in `/apple-ii/system` on the SD card.** On a PC that is `roms/apple-ii`, in the directory that the program is in, or `build/roms/apple-ii` if you built it yourself.
+**Put them in `/systems/roms/apple-ii` on the SD card.** On a PC that is `roms/apple-ii`, in the directory that the program is in, or `build/roms/apple-ii` if you built it yourself.
 
 **Only those of the model that you choose have to be there.** If a model's ROMs are missing, the menu passes over it and says which files it needs. The names are those that MAME uses.
 
