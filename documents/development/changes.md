@@ -4,6 +4,7 @@
 
 - **A DOS 3.3 disk whose name says the wrong order can be used**, as a ProDOS one could. Its catalog shows which order it is in. One copy of Lode Runner is a `.do` that is in ProDOS's.
 - **`-load` can have a file with a name longer than 127 characters.**
+- **A quick tap of Scroll Lock always stops it for the debugger**, and quick taps of the debugger's own keys work too. One that was let go before the debugger looked was missed.
 
 ## 28th December 2026 : version 1.4
 

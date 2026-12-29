@@ -20,6 +20,9 @@
 #include "usb_keycodes.h"
 #include "input.h"
 #include "menu.h"
+#ifdef CPU_DEBUGGER
+#include "cpu_debugger.h"
+#endif
 
 #define CTRL            (0x11)                                                      // Either
 #define READY_FRAMES    (240)                                                       // It is at the prompt by now.
@@ -33,6 +36,9 @@ static int waitFrames = 0;
  */
 static void _KeyChanged(uint8_t code,uint8_t modifiers,bool isDown) {
     if (isDown && MENKey(code)) return;
+    #ifdef CPU_DEBUGGER
+    if (isDown) DBGKeyPressed(code);
+    #endif
     if (code == KEY_ESC && (modifiers & CTRL)) { resetWanted |= isDown;return; }
     KEYPressed(code,modifiers,isDown);
 }
