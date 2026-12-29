@@ -69,7 +69,13 @@ static bool _Load(const char *file) {
     if (f != NULL) fclose(f);
     const char *name = strrchr(file,'/');
     char where[FS_MAXFILENAMESIZE+1];
-    snprintf(where,sizeof(where),"/%s",(name == NULL) ? file : name + 1);
+    name = (name == NULL) ? file : name + 1;
+    const char *type = strrchr(name,'.');
+    if (type == NULL) type = "";
+    int stem = strlen(name) - strlen(type);                                         // A long name is cut short, but not its type, which says what it is.
+    const int most = FS_MAXFILENAMESIZE - 1 - (int)strlen(type);
+    if (stem > most) stem = (most < 0) ? 0 : most;
+    snprintf(where,sizeof(where),"/%.*s%s",stem,name,type);
     const bool ok = size > 0 && (DSKInsertData(0,where,data,size) || HRDInsertData(0,where,data,size));
     free(data);
     return ok;

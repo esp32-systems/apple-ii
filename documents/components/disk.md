@@ -13,7 +13,7 @@ Programs that load in their own way depend on the times, and these mattered :
 | The head only moves while the disk is turning | |
 
 - **The volume's number** is the one in DOS's directory, if there is one. Otherwise it is 254.
-- **Many `.dsk`s are named wrongly.** Where a ProDOS directory is says which order the file is in.
+- **Many `.dsk`s are named wrongly.** Where a ProDOS directory is says which order the file is in, and so does the chain of sectors of a DOS 3.3 catalog.
 - Some have 128 bytes before them, from a Mac. Those can't be written to.
 - A sector that can't be found when a track is saved is left as it was in the file.
 

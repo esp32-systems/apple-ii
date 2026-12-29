@@ -37,6 +37,7 @@
 #define HEADER_SIZE     (128)                                                       // Some that have been on a Mac start with their name.
 #define HEADER_NAME     (64)
 #define DOS_DIRECTORY   (17)
+#define CATALOG_SURE    (4)                                                         // Sectors of DOS's catalog that must agree
 #define PRODOS_IN_ITS_OWN (0x400)                                                   // Where a ProDOS directory is, in each order
 #define PRODOS_IN_DOS   (0xB00)
 
@@ -90,6 +91,25 @@ static bool _HasProDOS(const uint8_t *directory) {                              
     return directory[0] == 0 && directory[1] == 0 && directory[2] == 3 && directory[3] == 0 && (directory[4] & 0xF0) == 0xF0;
 }
 
+/**
+ * @brief      The name of a file can say the wrong order. A DOS 3.3 disk shows which it is : each sector of its catalog says that the one
+ *             before it is next, from 15 down to 1, and that is only so when they are read in the right order.
+ *
+ * @return     The order that the file is in, or the one that was given if the catalog doesn't say
+ */
+static int _OrderOfDOS(const uint8_t *data,int kind) {
+    const uint8_t *track = data + DOS_DIRECTORY * D2_TRACK_DATA;
+    int right[2] = { 0,0 };
+    if (track[1] != DOS_DIRECTORY || track[3] != 3) return kind;
+    for (int s = 2;s < D2_SECTORS - 1;s++) for (int i = 0;i < 2;i++) {              // (15 is in the same place in both.)
+        const uint8_t *in = track + ((i == IN_DOS_ORDER) ? s : D2_SECTORS - 1 - s) * 256;
+        if (in[1] == DOS_DIRECTORY && in[2] == s - 1) right[i]++;
+    }
+    if (right[IN_DOS_ORDER] >= CATALOG_SURE && right[IN_PRODOS_ORDER] == 0) return IN_DOS_ORDER;
+    if (right[IN_PRODOS_ORDER] >= CATALOG_SURE && right[IN_DOS_ORDER] == 0) return IN_PRODOS_ORDER;
+    return kind;
+}
+
 static uint32_t _Long(const uint8_t *p) { return p[0] | (p[1] << 8) | (p[2] << 16) | ((uint32_t)p[3] << 24); }
 
 /**
@@ -137,11 +157,11 @@ bool DSKCreate(const char *name) {
  * @return     The volume that each sector says it is of. DOS starts by reading the rest of itself, and asks for the volume that it was put
  *             on. Its catalog can say another, if it was changed or copied from elsewhere.
  */
-static int _Volume(const uint8_t *data,bool isDOS) {
-    enum { START_AT = 0x100,TABLE_AT = START_AT + 0xE8 };                           // What DOS has at $B700, and in that, what it asks RWTS for
-    const uint8_t *table = data + TABLE_AT;
+static int _Volume(const uint8_t *data,bool isDOS,int kind) {
+    enum { TABLE_AT = 0xE8 };                                                       // In what DOS has at $B700, which is sector 1 : what it asks RWTS for
+    const uint8_t *start = data + ((kind == IN_DOS_ORDER) ? 1 : D2_SECTORS - 2) * 256,*table = start + TABLE_AT;
     if (!isDOS) return USUAL_VOLUME;
-    if (data[START_AT] == 0x8E && data[START_AT + 1] == 0xE9 && table[0] == 1 && table[1] == 0x60 && table[3] != 0) return table[3];
+    if (start[0] == 0x8E && start[1] == 0xE9 && table[0] == 1 && table[1] == 0x60 && table[3] != 0) return table[3];
     const int volume = data[DOS_DIRECTORY * D2_TRACK_DATA + 6];
     return (volume != 0) ? volume : USUAL_VOLUME;
 }
@@ -183,14 +203,15 @@ bool DSKInsertData(int drive,const char *name,const uint8_t *data,int size) {
         if (size < ((kind == IN_BYTES) ? NIBBLES_SIZE : SECTORS_SIZE)) return false;
         if (kind != IN_BYTES && _HasProDOS(data + PRODOS_IN_ITS_OWN)) kind = IN_PRODOS_ORDER;
         else if (kind != IN_BYTES && _HasProDOS(data + PRODOS_IN_DOS)) kind = IN_DOS_ORDER;
+        else if (kind != IN_BYTES) kind = _OrderOfDOS(data,kind);
         tracks = _Allocate(NIBBLES_SIZE);
         if (tracks == NULL) return false;
         if (kind == IN_BYTES) memcpy(tracks,data,NIBBLES_SIZE);
         else {
             static uint8_t sectors[D2_TRACK_DATA];
-            const uint8_t *dos = data + DOS_DIRECTORY * D2_TRACK_DATA;              // Its first catalog sector, and its version
-            const bool isDOS = kind == IN_DOS_ORDER && dos[1] == DOS_DIRECTORY && dos[2] < D2_SECTORS && dos[3] == 3;
-            const int volume = _Volume(data,isDOS);
+            const uint8_t *dos = data + DOS_DIRECTORY * D2_TRACK_DATA;              // Where its catalog starts, and its version (the same place in both orders)
+            const bool isDOS = dos[1] == DOS_DIRECTORY && dos[2] < D2_SECTORS && dos[3] == 3;
+            const int volume = _Volume(data,isDOS,kind);
             for (int t = 0;t < D2_TRACKS;t++) {
                 for (int s = 0;s < D2_SECTORS;s++) memcpy(sectors + s * 256,data + t * D2_TRACK_DATA + orders[kind][s] * 256,256);
                 D2MakeTrack(tracks + t * D2_TRACK_SIZE,sectors,volume,t);

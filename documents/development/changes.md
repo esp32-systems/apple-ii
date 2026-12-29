@@ -1,5 +1,10 @@
 # Changes, newest first
 
+## Since version 1.4
+
+- **A DOS 3.3 disk whose name says the wrong order can be used**, as a ProDOS one could. Its catalog shows which order it is in. One copy of Lode Runner is a `.do` that is in ProDOS's.
+- **`-load` can have a file with a name longer than 127 characters.**
+
 ## 28th December 2026 : version 1.4
 
 - **On the SD card, everything is in `/apple-ii`** : the ROMs in `/apple-ii/system`, which were in `/roms`. It was `/apple2` for the rest. Move yours, or it won't find them.
