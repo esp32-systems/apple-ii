@@ -1,5 +1,9 @@
 # Changes, newest first
 
+## 31st December 2026 : after the last version
+
+- **The 65C02's decimal `SBC` is right for bytes that aren't decimal** (with a digit from A to F) as well : `$00 - $0F` is `$8B`, not `$9B`. No program is known to need it. Found by the published tests of each opcode, in the Foenix F256's emulator.
+
 ## 29th December 2026 : version 1.4
 
 - **On the SD card, the ROMs go in `/systems/roms/apple-ii`**, which were in `/roms`. **Everything else is in `/apple-ii`**, which was `/apple2`. Move yours, or it won't find them.
