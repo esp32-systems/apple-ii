@@ -40,7 +40,7 @@ They give what is on the PC's keys. The others :
 | Right Alt and F12 | A IIe's own test. It says "KERNEL OK" or "System OK" |
 | Backspace, Delete | DELETE, or left on a II and II Plus |
 | Caps Lock | It is on to start with, as most programs want capitals |
-| Print Screen | The menu |
+| Ctrl-F11 | The menu |
 | Scroll Lock | The debugger |
 | Ctrl-F12 | Turbo, on or off |
 | Ctrl-Escape | Restart, as if it was turned off and on |
@@ -101,7 +101,7 @@ It chooses the model, the disks and hard disks, the speed, the volume, and a col
 
 ## Controlling it from the PC
 
-`source/scripts/control.py` controls the emulator from a PC while it runs : the board, over its USB-C cable, or with `-r` the PC version, if that was started with `-control`. It copies files, starts programs, presses keys, takes pictures, reads and changes memory, and measures the speed. [control.md](control.md) has all its commands, as `-h` does.
+`source/scripts/control.py` controls the emulator from a PC while it runs : the board, over its USB-C cable, or with `-r` the PC version, if that was started with `-control`. In the Windows and Linux downloads it is beside the emulator, as `control.py`, and needs Python 3. It copies files, starts programs, presses keys, takes pictures, reads and changes memory, and measures the speed. [control.md](control.md) has all its commands, as `-h` does.
 
 ```
 control.py shot   save the display, as shot.png

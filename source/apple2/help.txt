@@ -13,5 +13,5 @@ Options :
   -type <text>     type this once it is ready : \n is RETURN
   -debug           start stopped, in the debugger
 
-Print Screen is the menu. Ctrl-Escape restarts it. F12 is RESET.
+Ctrl-F11 is the menu. Ctrl-Escape restarts it. F12 is RESET.
 Scroll Lock is the debugger.
