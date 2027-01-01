@@ -11,6 +11,7 @@
 //
 //      Print Screen    The menu
 //      Ctrl-Escape     Restart
+//      Ctrl-F12        Turbo, on or off
 //
 
 #include <stdlib.h>
@@ -27,7 +28,7 @@
 #define CTRL            (0x11)                                                      // Either
 #define READY_FRAMES    (240)                                                       // It is at the prompt by now.
 
-static volatile bool resetWanted = false;
+static volatile bool turboWanted = false,resetWanted = false;
 static char *toType = NULL;
 static int waitFrames = 0;
 
@@ -40,6 +41,7 @@ static void _KeyChanged(uint8_t code,uint8_t modifiers,bool isDown) {
     if (isDown) DBGKeyPressed(code);
     #endif
     if (code == KEY_ESC && (modifiers & CTRL)) { resetWanted |= isDown;return; }
+    if (code == KEY_F12 && (modifiers & CTRL)) { turboWanted |= isDown;return; }
     KEYPressed(code,modifiers,isDown);
 }
 
@@ -79,5 +81,6 @@ static void _Mouse(void) {
 
 void INPUpdate(void) {
     _Mouse();
+    if (turboWanted) { turboWanted = false;A2SetTurbo(!A2GetTurbo()); }
     if (resetWanted) { resetWanted = false;INPRestart(); }
 }

@@ -40,6 +40,7 @@ They give what is on the PC's keys. The others :
 | Caps Lock | It is on to start with, as most programs want capitals |
 | Print Screen | The menu |
 | Scroll Lock | The debugger |
+| Ctrl-F12 | Turbo, on or off |
 | Ctrl-Escape | Restart, as if it was turned off and on |
 
 Gamepads are the joysticks. "Arrow keys" in the menu makes the arrows one as well, with the two Alts as its buttons. "PC keyboard" says whether SHIFT and 2 is `"` or `@`.
