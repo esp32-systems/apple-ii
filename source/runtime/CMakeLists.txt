@@ -66,8 +66,8 @@ if (NOT EXISTS ${SHARED_DIR}/common)
 endif()
 
 include_directories(${LIBDIR}/include)
-foreach(part common display usb keyboard hid sound storage roms network cpu65c02 cpu6502 6522 ay8912 disk2 a2video apple2 control)
-    if (EXISTS ${LIBDIR}/${part})
+foreach(part common display usb keyboard hid sound storage roms network 65c02 6502 6522 ay-3-8912 disk-ii apple-video apple2 control)
+    if (EXISTS ${LIBDIR}/${part}/src)
         include_directories(${LIBDIR}/${part}/include)
     elseif (EXISTS ${SHARED_DIR}/${part})
         include_directories(${SHARED_DIR}/${part}/include)
@@ -124,13 +124,13 @@ file(GLOB_RECURSE SHARED_LIB
     "${SHARED_DIR}/hid/src/*.c"
     "${SHARED_DIR}/roms/src/*.c"
     "${PARTS_DIR}/6522/src/*.c"
-    "${LIBDIR}/ay8912/src/*.c"
-    "${LIBDIR}/disk2/src/*.c"
-    "${LIBDIR}/cpu6502/src/*.c"
+    "${PARTS_DIR}/ay-3-8912/src/*.c"
+    "${PARTS_DIR}/disk-ii/src/*.c"
+    "${PARTS_DIR}/6502/src/*.c"
     "${LIBDIR}/control/src/*.c"
-    "${LIBDIR}/a2video/src/*.c"
+    "${PARTS_DIR}/apple-video/src/*.c"
     "${LIBDIR}/apple2/src/*.c"
-    "${LIBDIR}/cpu65c02/src/*.c"
+    "${PARTS_DIR}/65c02/src/*.c"
     "${SHARED_DIR}/network/src/network.c")
 if (CPU_DEBUGGER)
     file(GLOB debugger_sources "${LIBDIR}/cpu6502/debugger/*.c")
