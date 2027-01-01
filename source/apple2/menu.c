@@ -92,7 +92,7 @@ static bool drawBox = true;                                                     
  */
 static void _StartAtHome(void) {
     FSOBJECTINFO info;
-    if (strcmp(directory,"/") == 0 && FSStatus("/apple-ii",&info) >= 0 && info.isDirectory) strcpy(directory,"/apple-ii");
+    if (strcmp(directory,"/") == 0 && FSStatus("/software/apple-ii",&info) >= 0 && info.isDirectory) strcpy(directory,"/software/apple-ii");
 }
 
 static void _Open(void);

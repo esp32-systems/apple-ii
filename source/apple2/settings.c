@@ -28,8 +28,8 @@
 #define DIRECTORY       "/"
 #define FILE_NAME       "/apple2.cfg"
 #else
-#define DIRECTORY       "/apple-ii"
-#define FILE_NAME       "/apple-ii/apple2.cfg"                                            // The rest of the card is for other things.
+#define DIRECTORY       "/software/apple-ii"
+#define FILE_NAME       "/software/apple-ii/apple2.cfg"                             // The rest of the card is for other things.
 #endif
 #define FILE_SIZE       (1024)                                                      // The most that is read
 #define USUAL_VOLUME    (70)
@@ -96,7 +96,7 @@ bool SETSave(void) {
     for (int i = 0;i < HRD_DRIVES;i++)
         if (HRDWhere(i)[0] != '\0') size += snprintf(data + size,sizeof(data) - size,"hard%d %s\n",i,HRDWhere(i));
     if (size >= (int)sizeof(data)) return false;
-    if (STGIsAvailable()) FSCreateDirectory(DIRECTORY);                             // A new card hasn't got it.
+    if (STGIsAvailable()) FSCreateDirectory("/software"),FSCreateDirectory(DIRECTORY); // A new card hasn't got it.
     int32_t h = STGIsAvailable() ? FSOpenMode(FILE_NAME,FSMODE_WRITE | FSMODE_CREATE) : -1;
     if (h < 0) return false;
     bool ok = FSWrite(h,data,size) == size;
