@@ -14,7 +14,7 @@ test: build/aytest
 
 build/aytest: aytest.c $(wildcard ../src/*.c ../include/*.h)
 	mkdir -p build
-	$(CC) -O2 -Wall -Werror -DRUNTIME -I../include -I../../common/include -o $@ aytest.c ../src/ay8912.c -lm
+	$(CC) -O2 -Wall -Werror -DRUNTIME -I../include -I../../../shared/systems/common/include -o $@ aytest.c ../src/ay8912.c -lm
 
 clean:
 	rm -rf build

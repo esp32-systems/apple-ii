@@ -29,7 +29,7 @@ if (NOT EXISTS ${SHARED_DIR}/common)
     endif()
 endif()
 
-set(LIBRARY_PARTS common display usb keyboard hid sound storage roms network cpu65c02 cpu6502 via ay8912 disk2 a2video apple2 control)
+set(LIBRARY_PARTS common display usb keyboard hid sound storage roms network cpu65c02 cpu6502 6522 ay8912 disk2 a2video apple2 control)
 
 set(LIBRARY_SOURCES "")
 set(LIBRARY_INCLUDES include)

@@ -15,7 +15,7 @@
 #include "a2video_module.h"
 #include "disk2_module.h"
 #include "ay8912_module.h"
-#include "via_module.h"
+#include "6522.h"
 #include "roms_module.h"
 #include "storage_module.h"
 #include "apple2_memory.h"

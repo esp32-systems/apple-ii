@@ -14,7 +14,7 @@ test: build/disk2test
 
 build/disk2test: disk2test.c $(wildcard ../src/*.[ch] ../include/*.h)
 	mkdir -p build
-	$(CC) -O2 -Wall -Werror -DRUNTIME -I../include -I../src -I../../common/include -o $@ disk2test.c ../src/disk2.c
+	$(CC) -O2 -Wall -Werror -DRUNTIME -I../include -I../src -I../../../shared/systems/common/include -o $@ disk2test.c ../src/disk2.c
 
 clean:
 	rm -rf build
